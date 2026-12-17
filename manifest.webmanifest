@@ -1,0 +1,15 @@
+{
+    "id": "./",
+    "name": "Ballagh | بلّغ",
+    "short_name": "Ballagh",
+    "start_url": "./index2.html",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#FAF9F6",
+    "theme_color": "#142431",
+    "icons": [
+        { "src": "images/ballagh-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "images/ballagh-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "images/ballagh-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}

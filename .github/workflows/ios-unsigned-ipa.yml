@@ -1,0 +1,61 @@
+name: Build iPhone IPA for Sideloadly
+
+on:
+  workflow_dispatch:
+    inputs:
+      gateway_origin:
+        description: HTTPS Ballagh gateway reachable from the iPhone
+        required: true
+        type: string
+
+jobs:
+  build-ios:
+    runs-on: macos-26
+    permissions:
+      contents: read
+    env:
+      BALLAGH_MOBILE_ORIGIN: ${{ inputs.gateway_origin }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Prepare the existing Capacitor iOS project
+        run: |
+          xcodebuild -version
+          npm ci --prefix mobile
+          npm run sync --prefix mobile
+      - name: Build for a physical iPhone without signing
+        run: |
+          xcodebuild \
+            -project mobile/ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/ballagh-ios" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY='' \
+            build
+      - name: Verify and package the iPhone app
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/ballagh-ios/Build/Products/Release-iphoneos/App.app"
+          test -d "$app"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleSupportedPlatforms:0' "$app/Info.plist")" = iPhoneOS
+          file "$app/App"
+          lipo -archs "$app/App" | grep -qw arm64
+          grep -Fq "$BALLAGH_MOBILE_ORIGIN/api" "$app/public/native-env.js"
+          mkdir -p "$RUNNER_TEMP/ballagh-package/Payload"
+          cp -R "$app" "$RUNNER_TEMP/ballagh-package/Payload/App.app"
+          cd "$RUNNER_TEMP/ballagh-package"
+          zip -qry "$GITHUB_WORKSPACE/Ballagh.ipa" Payload
+          unzip -t "$GITHUB_WORKSPACE/Ballagh.ipa" | tail -1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ballagh-iPhone-unsigned
+          path: Ballagh.ipa
+          if-no-files-found: error

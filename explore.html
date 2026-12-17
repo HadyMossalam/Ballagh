@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Explore | Ballagh</title>
+    <script src="preferences.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+    <link rel="stylesheet" href="ballagh.css">
+    <link rel="stylesheet" href="explore.css?v=20261216">
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script defer src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <script defer src="platform.js"></script>
+    <script defer src="api-client.js?v=20261215-booking"></script>
+<link rel="stylesheet" href="navigation.css?v=1">
+<script defer src="session.js?v=1"></script>
+<script defer src="ballagh.js"></script>
+<script defer src="navigation.js?v=1"></script>
+    <link rel="stylesheet" href="service.css?v=3">
+    <script defer src="geolocation.js?v=4"></script>
+    <script defer src="explore.js?v=20261216"></script>
+    <link rel="stylesheet" href="pwa.css">
+    <link rel="apple-touch-icon" href="images/ballagh-touch.png">
+    <meta name="apple-mobile-web-app-title" content="Ballagh">
+    <script defer src="pwa.js"></script>
+    <link rel="manifest" href="manifest.webmanifest">
+    <script defer src="report-drafts.js"></script>
+</head>
+<body class="explore">
+    <header class="navbar">
+        <a class="brand" href="index2.html">Ballagh <span lang="ar">بلاغ</span></a>
+        <nav aria-label="Main navigation">
+            <a href="index2.html">Home</a><a href="explore.html" aria-current="page">Explore</a>
+            <a href="report.html">Report Issue</a><a href="help.html">Roadside Help</a>
+            <a href="track.html">Track</a><a href="Profile.html">Profile</a>
+        </nav>
+    </header>
+    <main class="wrap explorer">
+        <header class="explore-heading">
+            <div><h1>Explore</h1><p data-i18n>See public street reports in the area you’re viewing.</p></div>
+            <button type="button" id="pick-report" class="button">Report an issue</button>
+        </header>
+        <form id="place-search" class="explore-tools">
+            <label class="visually-hidden" for="place" data-i18n>Search locations</label>
+            <input id="place" type="search" list="places" placeholder="City or latitude, longitude" required>
+            <datalist id="places"><option value="Cairo"><option value="Giza"><option value="Alexandria"><option value="Mansoura"><option value="Suez"><option value="Luxor"><option value="Aswan"></datalist>
+            <button type="submit" class="quiet">Search</button>
+            <button type="button" class="quiet locate-button" id="locate" aria-describedby="location-help"><span data-i18n>Locate me</span></button>
+            <button type="button" class="quiet" id="toggle-map" aria-controls="incident-map" aria-expanded="true">Hide map</button>
+        </form>
+        <details class="location-help"><summary data-i18n>About location access</summary><p id="location-help" data-i18n>Locate me centers the map, measures nearby distances and checks the nearest address. You can also search for a place manually.</p></details>
+        <details class="filter-panel">
+            <summary data-i18n>Filters</summary>
+            <form id="filters" class="explore-tools">
+                <label><span data-i18n>Category</span><select name="category" id="category"></select></label>
+                <label><span data-i18n>Status</span><select name="status" id="status-filter"></select></label>
+                <label><span data-i18n>Severity</span><select name="severity" id="severity"></select></label>
+                <label><span data-i18n>Reported since</span><input name="since" type="date"></label>
+                <label><span data-i18n>Distance (km)</span><input name="distance" type="number" min="0.05" max="30" step="0.05"></label>
+                <label><input type="checkbox" name="resolved"> <span data-i18n>Show resolved</span></label>
+                <button type="reset" class="quiet" data-i18n>Reset filters</button>
+            </form>
+        </details>
+        <div class="explore-map-tools">
+            <label><input type="checkbox" id="demo-map"> <span data-i18n>Demonstration data</span></label>
+            <label><input type="checkbox" id="heatmap"> <span data-i18n>Heatmap</span></label>
+            <p id="demo-notice" hidden data-i18n>Synthetic reports for demonstration only.</p>
+        </div>
+        <p id="location-state" role="status"></p>
+        <div class="incident-state">
+            <p id="explore-state" role="status"></p>
+            <button type="button" class="quiet" id="incident-retry" hidden data-i18n>Retry</button>
+        </div>
+        <section class="explore-grid">
+            <div id="incident-map" aria-label="Incident map"></div>
+            <aside class="incident-sidebar">
+                <section id="incident-detail" data-user-content hidden aria-label="Incident details"></section>
+                <h2><span data-i18n>Incidents</span> <span id="incident-count" aria-live="polite"></span></h2>
+                <label class="visually-hidden" for="incident-query" data-i18n>Search incidents</label>
+                <input type="search" id="incident-query" placeholder="Search incidents">
+                <div class="explore-legend" aria-label="Severity">
+                    <span class="severity-low" data-i18n>Low</span><span class="severity-medium" data-i18n>Medium</span>
+                    <span class="severity-high" data-i18n>High</span><span class="severity-emergency" data-i18n>Emergency</span>
+                </div>
+                <ul id="incident-list" data-user-content></ul>
+            </aside>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "appId": "com.ballagh.app",
+  "appName": "Ballagh",
+  "webDir": "www",
+  "server": {
+    "hostname": "localhost",
+    "androidScheme": "https",
+    "iosScheme": "capacitor",
+    "startPath": "/index2.html"
+  },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": true, "backgroundColor": "#142431" },
+    "StatusBar": { "backgroundColor": "#142431", "style": "DARK" }
+  }
+}

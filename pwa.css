@@ -1,0 +1,14 @@
+.ballagh-installed :is([data-install], a[href$="#install"], #install) { display:none !important; }
+.ballagh-connectivity { margin:0; padding:5px 12px; text-align:center; font-size:.8rem; font-weight:700; color:var(--ink); background:var(--soft); }
+.ballagh-install-dialog { width:min(440px, calc(100% - 28px)); padding:22px; background:var(--white); color:var(--ink); border:1px solid var(--line); border-radius:18px; box-shadow:0 10px 32px #111a2430; }
+.ballagh-install-dialog h2 { margin:0; font-size:1.4rem; }
+.ballagh-install-dialog::backdrop { background:#101b29a8; }
+.ballagh-update { position:fixed; inset-inline-end:12px; inset-block-end:calc(80px + env(safe-area-inset-bottom, 0px)); z-index:1201; display:flex; gap:12px; align-items:center; padding:9px; border:1px solid var(--line); border-radius:12px; background:var(--white); box-shadow:0 5px 18px #10182330; }
+.ballagh-offline-page { padding-block: clamp(55px, 15vh, 150px); }
+.ballagh-offline-page img { border-radius:16px; }
+.ballagh-offline-page h1 { margin:.6em 0 .2em; }
+.ballagh-offline-page a { display:inline-flex; align-items:center; }
+@media (max-width:760px) {
+    :is(input:not([type=checkbox],[type=radio]),textarea,select) { font-size:max(16px, 1em); }
+    .ballagh-install-dialog { margin:auto auto max(12px, env(safe-area-inset-bottom, 0px)); }
+}

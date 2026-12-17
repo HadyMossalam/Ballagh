@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Authentication - &#x628;&#x64E;&#x644;&#x64E;&#x651;&#x63A;&#x64E;</title>
+    <script src="preferences.js"></script>
+    <link rel="stylesheet" href="ballagh.css">
+    <link rel="stylesheet" href="auth1.css?v=20261215-6">
+    <script defer src="ballagh.js"></script>
+    <link rel="stylesheet" href="pwa.css">
+    <link rel="apple-touch-icon" href="images/ballagh-touch.png">
+    <meta name="apple-mobile-web-app-title" content="Ballagh">
+    <script defer src="pwa.js"></script>
+    <link rel="manifest" href="manifest.webmanifest">
+    <script defer src="report-drafts.js"></script>
+</head>
+<body class="auth-page">
+
+<!-- NAVBAR -->
+<header class="navbar">
+    <a class="brand" href="index2.html">Ballagh <span lang="ar">بلاغ</span></a>
+    <a class="auth-back" href="index2.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7M4 12h16"/></svg><span data-i18n>Back to home</span></a>
+</header>
+
+<section class="auth-wrapper">
+    <div class="container" id="container">
+
+        <!-- REGISTRATION FORM -->
+        <div class="form-container sign-up-container">
+            <form id="registerForm" inert>
+                <span class="auth-kicker" data-i18n>Welcome to Ballagh</span>
+                <h2 data-i18n>Create your account</h2>
+                <p data-i18n>Be part of a better city.</p>
+
+                <div class="auth-field">
+                    <label for="regName" data-i18n>Full Name</label>
+                <div class="input-group">
+                    <span class="icon left"><svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg></span>
+                    <input type="text" id="regName" placeholder="Full Name" aria-label="Full Name" autocomplete="name" required>
+                </div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="regEmail" data-i18n>Email Address</label>
+                <div class="input-group">
+                    <span class="icon left"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></svg></span>
+                    <input type="email" id="regEmail" placeholder="Email Address" aria-label="Email Address" autocomplete="email" required>
+                </div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="regPhone" data-i18n>Phone Number (010...)</label>
+                <div class="input-group">
+                    <span class="icon left"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.5 15.5 0 006.6 6.6l2.2-2.2a1 1 0 011-.2 11.4 11.4 0 003.6.6 1 1 0 011 1V20a1 1 0 01-1 1C10.3 21 3 13.7 3 4a1 1 0 011-1h2.4a1 1 0 011 1 11.4 11.4 0 00.6 3.6 1 1 0 01-.2 1z"/></svg></span>
+                    <input type="tel" id="regPhone" placeholder="Phone Number (010...)" aria-label="Phone Number (010...)" autocomplete="tel" inputmode="tel" required>
+                </div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="regPassword" data-i18n>Password</label>
+                <div class="input-group">
+                    <button class="icon right eye-icon" id="toggleRegPassword" type="button" aria-label="Show password" aria-pressed="false">
+                        <svg class="eye-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#aab3c5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <g class="eye-open"><path d="M2 12c0 0 4-7 10-7s10 7 10 7-4 7-10 7-10-7-10-7Z" /><circle class="eye-pupil" cx="12" cy="12" r="3" /></g>
+                            <path class="eye-closed" d="M2 12c0 0 4 5 10 5s10-5 10-5" opacity="0" />
+                        </svg>
+                    </button>
+                    <input type="password" id="regPassword" placeholder="Password" aria-label="Password" autocomplete="new-password" required>
+                </div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="regConfirmPassword" data-i18n>Confirm Password</label>
+                <div class="input-group">
+                    <button class="icon right eye-icon" id="toggleRegConfirm" type="button" aria-label="Show password" aria-pressed="false">
+                        <svg class="eye-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#aab3c5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <g class="eye-open"><path d="M2 12c0 0 4-7 10-7s10 7 10 7-4 7-10 7-10-7-10-7Z" /><circle class="eye-pupil" cx="12" cy="12" r="3" /></g>
+                            <path class="eye-closed" d="M2 12c0 0 4 5 10 5s10-5 10-5" opacity="0" />
+                        </svg>
+                    </button>
+                    <input type="password" id="regConfirmPassword" placeholder="Confirm Password" aria-label="Confirm Password" autocomplete="new-password" required>
+                </div>
+                </div>
+
+                <button type="submit" class="btn-primary" data-i18n>Create account</button>
+            </form>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div class="form-container sign-in-container">
+            <form id="loginForm">
+                <span class="auth-kicker" data-i18n>Welcome to Ballagh</span>
+                <h2 data-i18n>Welcome back.</h2>
+                <p data-i18n>Your city is waiting for you.</p>
+
+                <div class="auth-field">
+                    <label for="loginEmail" data-i18n>Email Address</label>
+                <div class="input-group">
+                    <span class="icon left"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></svg></span>
+                    <input type="email" id="loginEmail" placeholder="Email Address" aria-label="Email Address" autocomplete="username" required>
+                </div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="loginPassword" data-i18n>Password</label>
+                <div class="input-group">
+                    <button class="icon right eye-icon" id="toggleLoginPassword" type="button" aria-label="Show password" aria-pressed="false">
+                        <svg class="eye-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#aab3c5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <g class="eye-open"><path d="M2 12c0 0 4-7 10-7s10 7 10 7-4 7-10 7-10-7-10-7Z" /><circle class="eye-pupil" cx="12" cy="12" r="3" /></g>
+                            <path class="eye-closed" d="M2 12c0 0 4 5 10 5s10-5 10-5" opacity="0" />
+                        </svg>
+                    </button>
+                    <input type="password" id="loginPassword" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+                </div>
+                </div>
+
+                <label class="auth-remember"><input type="checkbox" id="remember-session" checked><span data-i18n>Remember me</span></label>
+                <button type="submit" class="btn-primary" data-i18n>Sign in</button>
+            </form>
+        </div>
+
+        <!-- OVERLAY PANELS -->
+        <div class="overlay-container">
+            <div class="overlay">
+                <div class="overlay-panel overlay-left">
+                    <h2 data-i18n>Welcome back.</h2>
+                    <p data-i18n>Already part of our community? Sign in and continue making a difference.</p>
+                    <button class="btn-outline" id="signInOverlayBtn" type="button" data-i18n>Sign in</button>
+                </div>
+                <div class="overlay-panel overlay-right">
+                    <h2 data-i18n>Your city. Your voice.</h2>
+                    <p data-i18n>Better streets and safer journeys start with you.</p>
+                    <button class="btn-outline" id="signUpOverlayBtn" type="button" data-i18n>Create account</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <button class="auth-mobile-switch" id="authMobileSwitch" type="button">Create account</button>
+    <p id="authStatus" class="auth-status" role="status" hidden></p>
+</section>
+
+<footer class="auth-footer">
+    <span>&copy; <span data-current-year></span> Ballagh</span>
+    <a href="policies.html#privacy" data-i18n>Privacy Policy</a>
+    <a href="policies.html#terms" data-i18n>Terms of Use</a>
+</footer>
+
+<script>
+    window.APP_CONFIG = {
+        // Uses the PHP/MySQL backend for registered database users.
+        useRemoteApi: true
+    };
+</script>
+<script src="platform.js"></script>
+    <script src="api-client.js?v=20261215-booking"></script>
+<script src="auth2.js?v=20261215-6"></script>
+</body>
+</html>
+

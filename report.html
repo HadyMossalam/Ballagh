@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Report Issue · Ballagh</title>
+    <script src="preferences.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="ballagh.css">
+    <link rel="stylesheet" href="service.css?v=3">
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script defer src="platform.js"></script>
+    <script defer src="api-client.js?v=20261215-booking"></script>
+    <script defer src="geolocation.js?v=4"></script>
+    <link rel="stylesheet" href="navigation.css?v=1">
+<script defer src="session.js?v=1"></script>
+<script defer src="ballagh.js"></script>
+<script defer src="navigation.js?v=1"></script>
+    <script defer src="service.js?v=4"></script>
+    <script defer src="media.js"></script>
+    <script defer src="report-drafts.js"></script>
+    <script defer src="report.js?v=20261215-service"></script>
+    <link rel="stylesheet" href="pwa.css">
+    <link rel="apple-touch-icon" href="images/ballagh-touch.png">
+    <meta name="apple-mobile-web-app-title" content="Ballagh">
+    <script defer src="pwa.js"></script>
+    <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body class="service-page" data-service="report">
+<header class="navbar">
+    <a class="brand" href="index2.html">Ballagh <span lang="ar">&#1576;&#1604;&#1575;&#1594;</span></a>
+    <nav><a href="index2.html">Home</a><a href="report.html" aria-current="page">Report Issue</a>
+        <a href="help.html">Roadside Help</a><a href="track.html">Track</a><a href="Profile.html">Profile</a></nav>
+</header>
+<main class="service-wrap">
+    <nav class="service-breadcrumb" aria-label="Breadcrumb" data-service-label="Breadcrumb"><a href="index2.html" data-i18n>Home</a><span aria-hidden="true">/</span><span aria-current="page" data-i18n>Report Issue</span></nav>
+    <h1 data-i18n>Report a city issue</h1>
+    <p class="service-intro" data-i18n>See something that needs fixing? Help make your city better.</p>
+    <ol class="service-steps" aria-label="Steps" data-service-label="Steps"><li><a href="#choose" aria-current="step"><span aria-hidden="true">01</span><span data-i18n>Issue type</span></a></li><li><a href="#details"><span aria-hidden="true">02</span><span data-i18n>Details</span></a></li><li><a href="#location"><span aria-hidden="true">03</span><span data-i18n>Location</span></a></li><li><a href="#review"><span aria-hidden="true">04</span><span data-i18n>Review</span></a></li></ol>
+    <form id="service-form" class="service-layout">
+        <div class="service-main">
+            <section id="choose" class="service-panel" tabindex="-1">
+                <h2 data-i18n>What needs fixing?</h2>
+                <div id="service-options" class="service-options"></div>
+            </section>
+            <section id="details" class="service-panel" tabindex="-1">
+                <h2 data-i18n>Incident details</h2>
+                <div class="service-fields">
+                    <label><span data-i18n>Full Name</span><input id="full-name" required autocomplete="name"></label>
+                    <label><span data-i18n>Phone number</span><input id="phone" type="tel" required inputmode="tel" pattern="01[0-9]{9}" autocomplete="tel"></label>
+                    <label><span data-i18n>Governorate</span><select id="governorate" required></select></label>
+                    <label><span data-i18n>Priority</span><select id="priority" required></select></label>
+                    <label class="service-wide"><span data-i18n>Description</span><textarea id="description" rows="4" required maxlength="65535" aria-describedby="description-count"></textarea><small id="description-count" data-user-content></small></label>
+                </div>
+                <fieldset class="service-subsection">
+                    <legend data-i18n>Evidence</legend>
+                    <div id="drop-zone" class="service-upload">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>
+                        <strong data-i18n>Drop a photo or video here</strong>
+                        <small data-i18n>One image or video, up to 4 MB.</small>
+                        <div class="service-actions">
+                            <label class="quiet service-file"><span data-i18n>Browse files</span><input aria-label="Browse files" data-service-label="Browse files" type="file" id="mediaInput" accept="image/*,video/*"></label>
+                            <label class="quiet service-file" id="camera-label" hidden><span data-i18n>Open camera</span><input aria-label="Open camera" data-service-label="Open camera" type="file" id="cameraInput" accept="image/*" capture="environment"></label>
+                            <button class="quiet" type="button" id="native-camera" hidden data-i18n>Open camera</button>
+                            <label class="quiet service-file" id="video-label" hidden><span data-i18n>Record video</span><input aria-label="Record video" data-service-label="Record video" type="file" id="videoInput" accept="video/*" capture="environment"></label>
+                        </div>
+                        <div id="evidence-preview" hidden>
+                            <p id="evidence-name" data-user-content></p>
+                            <div id="evidence-media"></div>
+                            <button id="remove-evidence" class="quiet" type="button" data-i18n>Remove attachment</button>
+                        </div>
+                    </div>
+                    <progress id="evidence-progress" aria-label="Attachment progress" data-service-label="Attachment progress" max="100" hidden></progress>
+                </fieldset>
+                <fieldset class="service-subsection">
+                    <legend data-i18n>Public visibility</legend>
+                    <label class="service-check"><input id="publish-explore" type="checkbox"><span data-i18n>Show this incident on the public Explore map</span></label>
+                    <label class="service-check"><input id="publish-explore-photo" type="checkbox" disabled><span data-i18n>Include a public photo if supported</span></label>
+                    <p class="service-note" data-i18n>A public report shows the location and issue details. Keep personal information out of the description and photo.</p>
+                </fieldset>
+            </section>
+        </div>
+        <aside class="service-sidebar">
+            <section id="location" class="service-panel service-map-panel" tabindex="-1">
+                <div class="service-panel-heading">
+                    <h2 data-i18n>Incident location</h2>
+                    <button class="quiet geo-locate" type="button" id="locateBtn"><span data-i18n>Locate me</span></button>
+                </div>
+                <div class="geo-shell"><div id="map" aria-label="Location" data-service-label="Location"></div></div>
+                <div class="service-location-card">
+                    <p id="locationText" role="status" data-user-content></p>
+                    <div class="service-actions"><button type="button" class="quiet" id="choose-center" data-i18n>Select map center</button>
+                        <button type="button" class="quiet" id="lookup-address" data-i18n hidden>Look up address</button></div>
+                </div>
+                <input type="hidden" id="lat" name="lat"><input type="hidden" id="lng" name="lng">
+            </section>
+            <section id="review" class="service-panel" tabindex="-1">
+                <h2 data-i18n>Review report</h2>
+                <dl id="service-summary" class="service-summary" data-user-content></dl>
+
+                <p id="service-alert" role="alert" hidden data-user-content></p>
+                <div id="service-suggestion" role="status" hidden data-user-content></div>
+                <div class="report-work" data-user-content>
+                    <button type="button" class="quiet" id="save-draft" data-i18n>Save draft</button>
+                    <button type="button" class="quiet" id="retry-report" hidden data-i18n>Retry upload</button>
+                    <p id="report-work-status" role="status"></p>
+                </div>
+                <button type="submit" class="button service-submit"><span data-i18n>Submit report</span></button>
+                <div id="service-receipt" class="service-receipt" role="status" tabindex="-1" hidden data-user-content></div>
+            </section>
+        </aside>
+    </form>
+</main>
+</body>
+</html>

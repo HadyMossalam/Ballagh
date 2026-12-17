@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 415" fill="none">
+ <defs>
+  <linearGradient id="platform" x2="0" y2="1"><stop stop-color="#273c48"/><stop offset="1" stop-color="#192b37"/></linearGradient>
+  <pattern id="glass" width="13" height="10" patternUnits="userSpaceOnUse"><path fill="#426172" d="M1 1h10v7H1z"/><path stroke="#70949e" opacity=".62" d="M1 1h10M2 2v6"/></pattern>
+  <pattern id="stone" width="24" height="18" patternUnits="userSpaceOnUse"><path d="M0 18h24M12 9v9M0 9h24M3 0v9" stroke="#755c49" opacity=".35"/></pattern>
+  <pattern id="lattice" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 0l14 14m0-14L0 14" stroke="#d4aa83" stroke-width="1.6"/></pattern>
+  <g id="window"><path d="M0 12V4a4 4 0 1 1 8 0v8z" fill="#344856"/><path d="M4 2v10M0 7h8" stroke="#ca9a75" stroke-width=".65"/><path stroke="#edbe9a" stroke-width="1.1" d="M-1 12H9"/></g>
+  <g id="balcony"><use href="#window"/><use href="#window" x="11"/><path fill="#c4a083" d="M-3 10h25v5H-3z"/><path d="M0 10v5m4-5v5m4-5v5m4-5v5m4-5v5m4-5v5" stroke="#705749" stroke-width=".7"/></g>
+  <g id="apart">
+   <path d="M0 8 18 0h61L65 8z" fill="#c29c80"/><path d="M65 8 79 0v91l-14 9z" fill="#715a50"/>
+   <path d="M0 8h65v92H0z" fill="#ad866a"/><path d="M0 8h65v92H0z" fill="url(#stone)"/>
+   <path fill="#dfb495" d="M-2 8h68v4H-2zm0 21h69v3H-2zm0 21h69v3H-2zm0 21h69v3H-2z"/>
+   <use href="#balcony" x="9" y="15"/><use href="#window" x="45" y="15"/><use href="#window" x="14" y="36"/><use href="#balcony" x="36" y="36"/>
+   <use href="#balcony" x="9" y="57"/><use href="#window" x="45" y="57"/><use href="#window" x="16" y="81"/><path d="M35 100V85a8 8 0 1 1 16 0v15" fill="#453c39"/>
+   <path d="m68 18 8-4m-8 23 8-4m-8 23 8-4m-8 23 8-4" stroke="#796d64" stroke-width="2"/>
+  </g>
+  <g id="tower">
+   <path d="M0 12 19 0h56L57 12z" fill="#809ba2"/><path d="m57 12 18-12v130l-18 13z" fill="#253e50"/>
+   <path d="M0 12h57v131H0z" fill="#536c78"/><path d="M3 16h51v119H3z" fill="url(#glass)"/>
+   <path d="M15 15v123m27-123v123M0 58h57M0 102h57" stroke="#9aafb1" opacity=".6" stroke-width="2"/>
+   <path d="m60 26 12-9m-12 28 12-9m-12 28 12-9m-12 28 12-9m-12 28 12-9m-12 28 12-9" stroke="#66818d" stroke-width="2"/>
+   <path d="M8 143v-10h41v10" fill="#263d4a"/><path d="M13 2l7-4h28v4" stroke="#94a8a5" stroke-width="3"/>
+  </g>
+  <g id="palm"><path d="m0 0 4 27" stroke="#a58a6a" stroke-width="2"/><path d="M0 0c-10-8-17-4-19 1 8-4 13-3 19-1zm0 0c-8 0-11 6-10 11C-7 5-4 3 0 0Zm0 0c7-9 14-8 17-4-7-1-11 0-17 4Zm0 0c9-1 14 4 14 9C10 4 6 2 0 0Zm0 0c-2-9-1-12 4-14C1-8 1-4 0 0Z" fill="#719686"/></g>
+  <g id="tree"><path d="M0 0v16" stroke="#977d61" stroke-width="2"/><path d="M-9 1q-5-8 1-12 2-8 9-5 5-3 9 4 7 4 2 12-1 7-10 5Q-8 7-9 1" fill="#477565"/><path d="M-9-5q5-11 12-8 7-1 9 4C4-11-2-8-9-5Z" fill="#83a18d"/></g>
+  <g id="lamp"><path d="M0 0v-19q0-3 4-3h4" stroke="#93a1a1" stroke-width="1.4"/><path d="M6-21h4" stroke="#f7d1a0" stroke-width="2.5" stroke-linecap="round"/></g>
+  <g id="car"><path d="M-11-5h20q4 0 4 4v3q0 3-4 3h-20q-3 0-3-2v-6q0-2 3-2Z" fill="currentColor"/><path fill="#1b2d36" d="M-8-3h13v6H-8z"/><path d="M1-3v6" stroke="currentColor" stroke-width="1.4"/><path d="M10-3v1m0 4v1" stroke="#f7d5aa" stroke-width="2"/></g>
+  <g id="pin"><path d="M0 23C-5 16-14 8-14 0a14 14 0 0 1 28 0C14 8 5 16 0 23Z" fill="#c72b47" stroke="#f17a83" stroke-width="1.1"/><circle r="4.3" fill="#fff1e8"/></g>
+ </defs>
+ <style>
+  .traffic{offset-rotate:auto;animation:drive linear infinite}
+  .east{offset-path:path("M 84 332 L 662 332");animation-duration:16s;animation-delay:-4s;color:#e5c6a7}
+  .west{offset-path:path("M 656 344 L 91 344");animation-duration:21s;animation-delay:-11s;color:#bc5362}
+  .cross{offset-path:path("M 535 318 L 624 255 L 718 188");animation-duration:15s;animation-delay:-7s;color:#7ca69d}
+  .cab{offset-path:path("M 165 263 H 685");animation-duration:22s;animation-delay:-12s;color:#e1ac66}
+  .beacon{transform-box:fill-box;transform-origin:50% 75%;animation:rise 4.6s ease-in-out infinite}
+  .late{animation-delay:-1.6s}.after{animation-delay:-3.1s}
+  @keyframes drive{0%{offset-distance:0%;opacity:0}6%,94%{opacity:1}100%{offset-distance:100%;opacity:0}}
+  @keyframes rise{50%{transform:translateY(-5px)}}
+  @media(prefers-reduced-motion:reduce){.traffic,.beacon{animation:none}.east{offset-distance:36%}.west{offset-distance:44%}.cross{offset-distance:28%}.cab{offset-distance:58%}}
+ </style>
+ <!-- Distant riverfront and dense residential silhouette -->
+ <path d="M144 205 391 128h345l42 16-74 83H119z" fill="#2b4954" opacity=".55"/>
+ <path d="M146 201 394 126h344l25 9H400z" fill="#74908d" opacity=".22"/>
+ <path d="M177 203v-31h21v-15h20v38h17v-46h23v-18h19v42h15v-34h21v31h16v-52h30v47h19v-38h26v39h15v-54h31v37h16v-33h37v46h22v-32h28v34h12v-55h33v41h18v-32h29v41h13v-36h25v47h18v-31h24v45z" fill="#314955"/>
+ <path d="M250 158h14m-14 7h14m88-21h13m-13 7h13m93-3h14m-14 9h14m162-9h15m-15 7h15" stroke="#76908b" opacity=".7" stroke-width="2" stroke-dasharray="2 3"/>
+ <!-- Cairo Tower -->
+ <path d="M333 201q8-49 6-100l-4-38h25l-4 38q-2 51 6 100Z" fill="#836e62"/>
+ <path d="M333 201q8-49 6-100l-4-38h25l-4 38q-2 51 6 100Z" fill="url(#lattice)"/>
+ <path d="M333 65h29l-4 10h-21z" fill="#bea187"/><path d="M343 56h10v6h-10zM348 35v22" stroke="#bdad94" stroke-width="2"/><path d="M334 69h27" stroke="#edc08a" stroke-width="1.4"/>
+ <!-- City block and street network -->
+ <path d="M48 345 369 165h338l54 25-88 163-100 54H110L48 374Z" fill="#0c1720" opacity=".8"/>
+ <path d="M51 344 370 153h337l54 33-85 165-105 44H105L51 369Z" fill="#3a4b51"/>
+ <path d="M51 344 370 153h337l54 33-85 151-105 45H105z" fill="url(#platform)" stroke="#596269" stroke-width="2"/>
+ <path d="M89 337h586M170 263h549M409 230h304M490 353l232-166M248 324l149-94" stroke="#656e6f" stroke-width="28" stroke-linecap="round"/>
+ <path d="M89 337h586M170 263h549M409 230h304M490 353l232-166M248 324l149-94" stroke="#34444d" stroke-width="22" stroke-linecap="round"/>
+ <path d="M89 337h586M170 263h549M409 230h304M490 353l232-166M248 324l149-94" stroke="#c7ba9a" stroke-opacity=".7" stroke-width="1" stroke-dasharray="12 9"/>
+ <path d="M105 326h572M123 350h521M428 219h287" stroke="#d9ac7d" stroke-opacity=".4" stroke-width="1.6"/>
+ <path d="M191 273h46m-32 5h46m-34 5h46m306-12h28m-35 5h28m-35 5h28m-87 63h32m-37-5h32m-37-5h32" stroke="#d4c8ac" stroke-width="1.4" opacity=".75"/>
+ <!-- public garden -->
+ <path d="M358 281h187l-62 40H298z" fill="#365e53" stroke="#7b8774" stroke-width="1.5"/>
+ <path d="m326 306 187-6m-103-15-17 33" stroke="#988a6b" stroke-width="3"/><ellipse cx="417" cy="300" rx="15" ry="5" fill="#659294"/><ellipse cx="417" cy="298" rx="8" ry="2" fill="#96b0aa"/>
+ <path d="M348 211 377 195h118l-27 16zm-194 99 28-18h92l-28 18zm362-63 48-22h97l-46 22z" fill="#101d26" opacity=".52"/>
+ <!-- Historic infill and modern offices -->
+ <use href="#tower" transform="translate(542 93) scale(.87)"/>
+ <use href="#tower" transform="translate(602 58) scale(1.04)"/>
+ <use href="#tower" transform="translate(670 112) scale(.68)"/>
+ <use href="#apart" transform="translate(192 187) scale(1.12)"/>
+ <use href="#apart" transform="translate(268 199) scale(.92)"/>
+ <use href="#apart" transform="translate(377 142) scale(.96)"/>
+ <use href="#apart" transform="translate(461 174) scale(.71)"/>
+ <path d="m553 278 18-11h87l-18 11z" fill="#977b65"/><path d="M554 278h86v37h-86z" fill="#aa8768"/><path d="m640 278 18-11v38l-18 10z" fill="#735e50"/>
+ <path d="M566 278q0-24 27-40 25 16 25 40z" fill="#7d9a94"/><path d="M592 239v-8m-4 5h8" stroke="#b7986c" stroke-width="2"/>
+ <path d="M641 287v-62h9v57Z" fill="#c0a586"/><path d="m639 225 7-13 6 13zm-1 20h14v3h-14z" fill="#9c8471"/>
+ <use href="#window" x="568" y="288"/><use href="#window" x="582" y="288"/><use href="#window" x="613" y="288"/>
+ <path d="M593 315v-11a8 8 0 1 1 16 0v11" fill="#483e37"/>
+ <use href="#tree" x="138" y="312"/><use href="#palm" x="176" y="292"/><use href="#tree" x="355" y="285"/><use href="#tree" x="373" y="305"/><use href="#tree" x="469" y="282"/><use href="#palm" x="497" y="291"/><use href="#palm" x="659" y="293"/><use href="#tree" x="686" y="249"/><use href="#palm" x="722" y="211"/>
+ <use href="#lamp" x="145" y="327"/><use href="#lamp" x="219" y="326"/><use href="#lamp" x="299" y="327"/><use href="#lamp" x="375" y="327"/><use href="#lamp" x="449" y="327"/><use href="#lamp" x="523" y="327"/><use href="#lamp" x="669" y="329"/><use href="#lamp" x="687" y="254"/>
+ <use href="#car" class="traffic east"/><use href="#car" class="traffic west"/><use href="#car" class="traffic cross"/><use href="#car" class="traffic cab"/>
+ <g transform="translate(248 178)"><use href="#pin" class="beacon"/></g>
+ <g transform="translate(497 264) scale(.8)"><use href="#pin" class="beacon late"/></g>
+ <g transform="translate(654 86) scale(.94)"><use href="#pin" class="beacon after"/></g>
+</svg>

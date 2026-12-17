@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Track Requests</title>
+    <link rel="stylesheet" href="track.css?v=20261216-2">
+    <script src="preferences.js"></script>
+    <link rel="stylesheet" href="ballagh.css">
+    <link rel="stylesheet" href="navigation.css?v=1">
+<script defer src="session.js?v=1"></script>
+<script defer src="ballagh.js"></script>
+<script defer src="navigation.js?v=1"></script>
+    <link rel="stylesheet" href="pwa.css">
+    <link rel="apple-touch-icon" href="images/ballagh-touch.png">
+    <meta name="apple-mobile-web-app-title" content="Ballagh">
+    <script defer src="pwa.js"></script>
+    <link rel="manifest" href="manifest.webmanifest">
+    <script defer src="report-drafts.js"></script>
+</head>
+<body data-auth-required="true">
+    <header class="navbar">
+        <div class="logo">&#x628;&#x64E;&#x644;&#x64E;&#x651;&#x63A;&#x64E;</div>
+
+        <nav>
+            <a href="index2.html">Home</a>
+            <a href="report.html">Report Issue</a>
+            <a href="help.html">Roadside Help</a>
+            <a href="track.html" class="active-link">Track</a>
+            <a href="Profile.html">Profile</a>
+        </nav>
+
+        <div class="auth-nav" id="authNav">
+        <a href="auth.html">
+            <button class="btn-outline" type="button">Login</button>
+        </a>
+        </div>
+    </header>
+
+    <main class="track-page">
+        <p id="track-network-status" class="track-network-status" role="status" hidden></p>
+        <section class="track-header">
+            <div>
+                <h1><svg class="track-heading-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M7 10h26v22H7zM12 16h16M12 22h10M12 28h6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="28" r="6" fill="var(--paper)" stroke="currentColor" stroke-width="2.6"/><path d="m27 28 2 2 3-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n>Track your requests.</span></h1>
+                <p class="subtitle" data-i18n>Follow your reports and roadside assistance in real time.</p>
+            </div>
+
+            <div class="mode-switch" aria-label="Track page mode">
+                <button class="mode-btn" type="button" data-view="adminView">Admin Page</button>
+            </div>
+        </section>
+
+        <section class="summary-grid" id="summaryGrid">
+            <div class="summary-box">
+                <span>Total Items</span>
+                <strong id="totalCount">0</strong>
+            </div>
+            <div class="summary-box">
+                <span>Pending</span>
+                <strong id="pendingCount">0</strong>
+            </div>
+            <div class="summary-box">
+                <span>Finished</span>
+                <strong id="finishedCount">0</strong>
+            </div>
+        </section>
+
+        <!-- NORMAL USER PAGE -->
+        <section class="track-view active" id="userView">
+            <div class="track-filters" aria-label="Filter requests">
+                <div class="track-tabs" role="group" aria-label="Request type"><button type="button" data-kind="all" aria-pressed="true">All Requests <span id="allTabCount">0</span></button><button type="button" data-kind="reports" aria-pressed="false">City Reports <span id="reportsTabCount">0</span></button><button type="button" data-kind="requests" aria-pressed="false">Roadside Assistance <span id="requestsTabCount">0</span></button></div>
+                <div class="track-status-filters" role="group" aria-label="Status"><button type="button" data-status-filter="all" aria-pressed="true">All</button><button type="button" data-status-filter="active" aria-pressed="false">Active</button><button type="button" data-status-filter="pending" aria-pressed="false">Pending</button><button type="button" data-status-filter="progress" aria-pressed="false">In Progress</button><button type="button" data-status-filter="completed" aria-pressed="false">Completed</button></div>
+            </div>
+            <div class="section-title">
+                <h2>My Reports & Requests</h2>
+                <p>Every report and assistance request appears here with its latest status.</p>
+            </div>
+
+            <div class="item-list" id="userItems" aria-live="polite"><div class="empty-state">Loading your requests…</div></div>
+        </section>
+
+        <!-- ADMIN PAGE -->
+        <section class="track-view" id="adminView">
+            <div class="admin-layout">
+                <aside class="admin-parts">
+                    <h2>Admin Parts</h2>
+
+                    <button class="part-btn active" type="button" data-admin-part="requests">
+                        <span>Roadside Requests</span>
+                        <strong id="requestCount">0</strong>
+                    </button>
+
+                    <button class="part-btn" type="button" data-admin-part="reports">
+                        <span>Issue Reports</span>
+                        <strong id="reportCount">0</strong>
+                    </button>
+                </aside>
+
+                <section class="admin-list-panel">
+                    <div class="section-title compact">
+                        <h2 id="adminListTitle">Roadside Requests</h2>
+                        <p>Choose an item to view its full details.</p>
+                    </div>
+
+                    <div class="admin-items" id="adminItems"></div>
+                </section>
+
+                <section class="detail-panel" id="detailPanel">
+                    <p class="empty-detail">Select a request or report to see details.</p>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <script src="platform.js"></script>
+    <script src="api-client.js?v=20261215-booking"></script>
+    <script src="track.js?v=20261216-1"></script>
+</body>
+</html>
+

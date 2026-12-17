@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Roadside Help · Ballagh</title>
+    <script src="preferences.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="ballagh.css">
+    <link rel="stylesheet" href="service.css?v=3">
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script defer src="platform.js"></script>
+    <script defer src="api-client.js?v=20261215-booking"></script>
+    <script defer src="geolocation.js?v=4"></script>
+    <link rel="stylesheet" href="navigation.css?v=1">
+<script defer src="session.js?v=1"></script>
+<script defer src="ballagh.js"></script>
+<script defer src="navigation.js?v=1"></script>
+    <script defer src="service.js?v=4"></script>
+    <script defer src="help.js?v=20261216"></script>
+    <link rel="stylesheet" href="pwa.css">
+    <link rel="apple-touch-icon" href="images/ballagh-touch.png">
+    <meta name="apple-mobile-web-app-title" content="Ballagh">
+    <script defer src="pwa.js"></script>
+    <link rel="manifest" href="manifest.webmanifest">
+    <script defer src="report-drafts.js"></script>
+</head>
+<body class="service-page" data-service="roadside">
+<header class="navbar">
+    <a class="brand" href="index2.html">Ballagh <span lang="ar">&#1576;&#1604;&#1575;&#1594;</span></a>
+    <nav><a href="index2.html">Home</a><a href="report.html">Report Issue</a>
+        <a href="help.html" aria-current="page">Roadside Help</a><a href="track.html">Track</a><a href="Profile.html">Profile</a></nav>
+</header>
+<main class="service-wrap">
+    <nav class="service-breadcrumb" aria-label="Breadcrumb" data-service-label="Breadcrumb"><a href="index2.html" data-i18n>Home</a><span aria-hidden="true">/</span><span aria-current="page" data-i18n>Roadside Help</span></nav>
+    <h1 data-i18n>Back on the road, faster.</h1>
+    <p class="service-intro" data-i18n>Choose the assistance you need and tell us where you are.</p>
+    <ol class="service-steps" aria-label="Steps" data-service-label="Steps"><li><a href="#choose" aria-current="step"><span aria-hidden="true">01</span><span data-i18n>Select service</span></a></li><li><a href="#location"><span aria-hidden="true">02</span><span data-i18n>Your location</span></a></li><li><a href="#details"><span aria-hidden="true">03</span><span data-i18n>Your details</span></a></li><li><a href="#review"><span aria-hidden="true">04</span><span data-i18n>Confirm request</span></a></li></ol>
+    <form id="service-form" class="service-layout">
+        <div class="service-main">
+            <section id="choose" class="service-panel" tabindex="-1">
+                <h2 data-i18n>Choose your service</h2>
+                <div id="service-options" class="service-options"></div>
+            </section>
+            <section id="details" class="service-panel" tabindex="-1">
+                <h2 data-i18n>Your details</h2>
+                <div class="service-fields">
+                    <label><span data-i18n>Full Name</span><input id="full-name" required autocomplete="name"></label>
+                    <label><span data-i18n>Phone number</span><input id="phone" type="tel" required inputmode="tel" pattern="01[0-9]{9}" autocomplete="tel"></label>
+                    <label><span data-i18n>Governorate</span><select id="governorate" required></select></label>
+                    <label id="standard-pickup-address" class="service-wide"><span data-i18n>Pickup address</span><input id="address" required autocomplete="street-address"></label>
+                </div>
+                <fieldset id="tow-estimate" class="service-subsection" hidden>
+                    <legend data-i18n>Tow estimate</legend>
+                    <div class="service-fields">
+                        <label><span data-i18n>Estimated waiting (hours)</span><input id="tow-wait" type="number" min="0" max="24" step="0.1" inputmode="decimal"></label>
+                    </div>
+                </fieldset>
+            </section>
+        </div>
+        <aside class="service-sidebar">
+            <section id="location" class="service-panel service-map-panel" tabindex="-1">
+                <div class="service-panel-heading">
+                    <h2 data-i18n>Pickup location</h2>
+                    <button class="quiet geo-locate" type="button" id="locateBtn"><span data-i18n>Locate me</span></button>
+                </div>
+                <fieldset id="tow-locations" class="service-subsection" hidden>
+                    <legend data-i18n>Tow route</legend>
+                    <div class="tow-fields">
+<div class="tow-field tow-pickup"><label for="tow-pickup-search" data-i18n>Pickup address</label><div class="tow-field-row"><input id="tow-pickup-search" maxlength="160" autocomplete="off">
+<button type="button" class="tow-tool" id="search-pickup" data-service-label="Search pickup" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17a7 7 0 1 1 0-14 7 7 0 0 1 0 14m5-2 6 6"/></svg></button>
+<button type="button" class="tow-tool" id="pick-pickup" data-service-label="Set pickup on map" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5 6-11a6 6 0 0 0-12 0c0 6 6 11 6 11Zm0-9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg></button>
+<button type="button" class="tow-tool" id="clear-pickup" data-service-label="Clear address" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</div><div id="tow-results-pickup" class="tow-results" data-user-content hidden></div></div>
+<div class="tow-field tow-destination"><label for="tow-destination" data-i18n>Destination address</label><div class="tow-field-row"><input id="tow-destination" maxlength="160" autocomplete="off">
+<button type="button" class="tow-tool" id="search-destination" data-service-label="Search destination" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17a7 7 0 1 1 0-14 7 7 0 0 1 0 14m5-2 6 6"/></svg></button>
+<button type="button" class="tow-tool" id="pick-destination" data-service-label="Set destination on map" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5 6-11a6 6 0 0 0-12 0c0 6 6 11 6 11Zm0-9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg></button>
+<button type="button" class="tow-tool" id="clear-destination" data-service-label="Clear address" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</div><div id="tow-results-destination" class="tow-results" data-user-content hidden></div></div>
+<button type="button" class="tow-tool" id="tow-swap" data-service-label="Swap locations" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19V5m-4 4 4-4 4 4m6-4v14m-4-4 4 4 4-4"/></svg></button>
+</div>
+                    <button type="button" class="button geo-locate tow-locate-button" id="tow-locate" data-service-label="Locate me"><span data-i18n>Locate me</span></button>
+                    <p id="tow-state" role="status" data-user-content></p>
+                    <button id="tow-retry" class="quiet" type="button" hidden data-i18n>Retry</button>
+                    <small class="service-note"><a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">OSRM / FOSSGIS</a> · <a href="https://photon.komoot.io/" target="_blank" rel="noopener">Photon</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener" data-i18n>Fix the map</a></small>
+                </fieldset>
+                <div class="geo-shell"><div id="map" aria-label="Location" data-service-label="Location"></div></div>
+                <dl id="tow-route-summary" class="tow-route-summary" hidden></dl>
+                <div class="service-location-card">
+                    <p id="locationText" role="status" data-user-content></p>
+                    <div class="service-actions"><button type="button" class="quiet" id="choose-center" data-i18n>Select map center</button>
+                        <button type="button" class="quiet" id="lookup-address" data-i18n hidden>Look up address</button></div>
+                </div>
+                <input type="hidden" id="lat" name="lat"><input type="hidden" id="lng" name="lng">
+            </section>
+            <section id="review" class="service-panel" tabindex="-1">
+                <h2 data-i18n>Booking summary</h2>
+                <dl id="service-summary" class="service-summary" data-user-content></dl>
+                <fieldset class="service-subsection">
+                    <legend data-i18n>Payment method</legend>
+                    <label class="service-check"><input type="radio" name="payment" value="Cash" checked><span data-i18n>Pay cash when help arrives</span></label>
+                    <label class="service-check"><input type="radio" name="payment" value="Card"><span data-i18n>Card payment demonstration</span></label>
+                    <p class="service-note" id="payment-demo" hidden data-i18n>No card details are collected and no payment is processed.</p>
+                </fieldset>
+                <p id="service-alert" role="alert" hidden data-user-content></p>
+                <div id="service-suggestion" role="status" hidden data-user-content></div>
+                <button type="submit" class="button service-submit"><span data-i18n>Confirm request</span></button>
+                <div id="service-receipt" class="service-receipt" role="status" tabindex="-1" hidden data-user-content></div>
+            </section>
+        </aside>
+    </form>
+</main>
+</body>
+</html>

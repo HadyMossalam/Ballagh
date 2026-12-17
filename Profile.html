@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Profile</title>
+    <link rel="stylesheet" href="profile.css?v=20261216-2">
+    <script src="preferences.js"></script>
+    <link rel="stylesheet" href="ballagh.css">
+    <link rel="stylesheet" href="navigation.css?v=1">
+<script defer src="session.js?v=1"></script>
+<script defer src="ballagh.js"></script>
+<script defer src="navigation.js?v=1"></script>
+    <link rel="stylesheet" href="pwa.css">
+    <link rel="apple-touch-icon" href="images/ballagh-touch.png">
+    <meta name="apple-mobile-web-app-title" content="Ballagh">
+    <script defer src="pwa.js"></script>
+    <link rel="manifest" href="manifest.webmanifest">
+    <script defer src="report-drafts.js"></script>
+</head>
+<body data-auth-required="true">
+    <header class="navbar">
+        <div class="logo">&#x628;&#x64E;&#x644;&#x64E;&#x651;&#x63A;&#x64E;</div>
+
+        <nav>
+            <a href="index2.html">Home</a>
+            <a href="report.html">Report Issue</a>
+            <a href="help.html">Roadside Help</a>
+            <a href="track.html">Track</a>
+            <a href="Profile.html" class="active-link">Profile</a>
+        </nav>
+
+        <div class="auth-nav" id="authNav">
+            <button class="btn-outline" type="button" id="logoutBtn">Logout</button>
+        </div>
+    </header>
+
+    <main class="profile-page">
+        <section class="profile-hero">
+            <div class="avatar" id="heroAvatar" aria-hidden="true">U</div>
+            <div><p class="profile-greeting" id="heroName"></p><h1 id="pageTitle" data-i18n>My Profile</h1>
+                <p class="subtitle" id="pageSubtitle" data-i18n>Manage your personal information and account security.</p></div>
+        </section>
+
+        <section class="locked-state" id="loggedOutState">
+            <h2>You are not logged in</h2>
+            <p>Login first to open your profile page.</p>
+            <a href="auth.html"><button class="btn-primary" type="button">Go To Login</button></a>
+        </section>
+
+        <!-- USER PROFILE -->
+        <section class="profile-view" id="userProfile">
+            <div class="profile-grid">
+                <article class="profile-card account-card">
+                    <div class="avatar" id="userAvatar">U</div>
+                    <div>
+                        <p class="eyebrow">Personal information</p>
+                        <h2 id="userDisplayName">User Name</h2>
+                        <p id="userDisplayEmail">user@email.com</p>
+                        <span class="status-pill" id="userStatus">Active</span>
+                    </div>
+                </article>
+
+                <article class="profile-card">
+                    <h2>Personal information</h2>
+                    <div class="data-list">
+                        <div>
+                            <span>Name</span>
+                            <strong id="basicName">-</strong>
+                        </div>
+                        <div>
+                            <span>Email</span>
+                            <strong id="basicEmail">-</strong>
+                        </div>
+                        <div>
+                            <span>Phone</span>
+                            <strong id="basicPhone">-</strong>
+                        </div>
+                        <div>
+                            <span>Role</span>
+                            <strong id="basicRole">-</strong>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <h2 class="profile-section-title">Account security</h2>
+            <p id="profileSaveStatus" class="profile-save-status" role="status" aria-live="polite" hidden></p>
+            <div class="forms-grid">
+                <form class="profile-card form-card" id="nameForm">
+                    <h2>Change Name</h2>
+                    <label for="profileName">New Name</label>
+                    <input type="text" id="profileName" required>
+                    <label for="nameConfirmPassword">Confirm Password</label>
+                    <input type="password" id="nameConfirmPassword" required>
+                    <button class="btn-primary" type="submit">Save Name</button>
+                </form>
+
+                <form class="profile-card form-card" id="emailForm">
+                    <h2>Change Email</h2>
+                    <label for="profileEmail">New Email</label>
+                    <input type="email" id="profileEmail" required>
+                    <label for="emailConfirmPassword">Confirm Password</label>
+                    <input type="password" id="emailConfirmPassword" required>
+                    <button class="btn-primary" type="submit">Save Email</button>
+                </form>
+
+                <form class="profile-card form-card" id="passwordForm">
+                    <h2>Change Password</h2>
+                    <label for="currentPassword">Current Password</label>
+                    <input type="password" id="currentPassword" required>
+                    <label for="newPassword">New Password</label>
+                    <input type="password" id="newPassword" required>
+                    <label for="confirmNewPassword">Confirm New Password</label>
+                    <input type="password" id="confirmNewPassword" required>
+                    <button class="btn-primary" type="submit">Save Password</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ADMIN PROFILE -->
+        <section class="profile-view" id="adminProfile">
+            <section class="admin-summary">
+                <div class="summary-box">
+                    <span>Total Users</span>
+                    <strong id="totalUsers">0</strong>
+                </div>
+                <div class="summary-box">
+                    <span>Active Users</span>
+                    <strong id="activeUsers">0</strong>
+                </div>
+                <div class="summary-box">
+                    <span>Blocked Users</span>
+                    <strong id="blockedUsers">0</strong>
+                </div>
+                <div class="summary-box">
+                    <span>Requests</span>
+                    <strong id="totalRequests">0</strong>
+                </div>
+            </section>
+
+            <section class="admin-layout">
+                <article class="profile-card users-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h2>Website Users</h2>
+                            <p>Visible data excludes passwords, National IDs, and card data.</p>
+                        </div>
+                        <input type="search" id="userSearch" placeholder="Search users">
+                    </div>
+
+                    <div class="users-table" id="usersTable"></div>
+                </article>
+
+                <aside class="profile-card control-panel" id="controlPanel">
+                    <p class="empty-panel">Select a user to manage their data and block status.</p>
+                </aside>
+            </section>
+        </section>
+    </main>
+
+    <script src="platform.js"></script>
+    <script src="api-client.js?v=20261215-booking"></script>
+    <script src="profile.js?v=20261216-2"></script>
+</body>
+</html>
+
