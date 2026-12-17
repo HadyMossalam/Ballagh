@@ -10,7 +10,7 @@ on:
 
 jobs:
   build-ios:
-    runs-on: macos-26
+    runs-on: macos-15
     permissions:
       contents: read
     env:
@@ -24,6 +24,7 @@ jobs:
           cache-dependency-path: mobile/package-lock.json
       - name: Prepare the existing Capacitor iOS project
         run: |
+          sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
           xcodebuild -version
           npm ci --prefix mobile
           npm run sync --prefix mobile
