@@ -34,6 +34,9 @@ const publicAssets = [
     'images/auth-neighborhood.svg', 'images/ballagh-192.png', 'images/ballagh-512.png',
     'images/ballagh-maskable.png', 'images/ballagh-touch.png', 'images/city-community.webp',
     'images/city.jpg', 'images/member-city.svg',
+    ...['leaflet.js','leaflet.css','LICENSE','images/layers.png','images/layers-2x.png',
+        'images/marker-icon.png','images/marker-icon-2x.png','images/marker-shadow.png'].map(name => 'vendor/leaflet/' + name),
+    ...['leaflet.markercluster.js','MarkerCluster.css','MarkerCluster.Default.css','MIT-LICENCE.txt'].map(name => 'vendor/leaflet.markercluster/' + name),
     ...['en', 'arz', 'ar', 'fr', 'de', 'es', 'it'].map(lang => 'locales/' + lang + '.json')
 ];
 for (const file of [...files, ...publicAssets]) {

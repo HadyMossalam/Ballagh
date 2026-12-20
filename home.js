@@ -40,6 +40,7 @@
         const impact = $('home-stats');
         impact.replaceChildren(node('h2', t('Your impact')));
         impact.classList.toggle('home-loading', overviewLoading);
+        if (overviewLoading && window.BallaghLoading) impact.append(window.BallaghLoading.skeleton('Loading your activity…'));
         renderImpact(impact);
         renderActivity();
         renderNearby();
@@ -220,7 +221,11 @@
     BallaghSession.ready.then(async result => {
         user = result.user;
         if (result.unavailable) {
-            state.replaceChildren(node('p', t('Could not verify your session. Refresh to try again.')));
+            const retry = node('button', t('Retry'), 'quiet');
+            retry.type = 'button';
+            retry.onclick = () => location.reload();
+            state.replaceChildren(node('p', t('Could not verify your session. Refresh to try again.')), retry);
+            guest.hidden = false;
             return;
         }
         state.hidden = true;
@@ -253,6 +258,9 @@
         try { overview = await ApiClient.home(); } catch { /* Keep unavailable state. */ }
         overviewLoading = false;
         render();
+        window.addEventListener('ballagh-report-synced', async () => {
+            try { overview = await ApiClient.home(); render(); } catch { /* Keep the latest view. */ }
+        });
     });
     document.addEventListener('ballagh-language', render);
 })();

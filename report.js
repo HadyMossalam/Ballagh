@@ -115,19 +115,24 @@
         else if (event.dataTransfer.files[0]) chooseMedia(event.dataTransfer.files[0]);
     };
 
-    const pending = async () => account && drafts?.load(account, 'pending');
+    const pending = async () => account && (await drafts?.list(account))?.length;
     async function sync() {
         if (!account || !drafts) return;
         notes.disabled = true;
         try {
-            const report = await drafts.sync(account);
+            const report = await drafts.sync(account, true);
             if (!report && await pending()) text('Report queued for upload.');
         } catch {
             text('Upload interrupted. Try again.');
             notes.hidden = false;
-        } finally { notes.disabled = false; }
+        } finally { notes.disabled = false; progress.hidden = true; }
     }
     notes.onclick = sync;
+    window.addEventListener('ballagh-report-progress', event => {
+        progress.hidden = false;
+        if (event.detail < 1) progress.value = event.detail * 100;
+        else progress.removeAttribute('value');
+    });
     window.addEventListener('ballagh-report-synced', event => {
         text('Queued report submitted.');
         notes.hidden = true;
@@ -148,6 +153,18 @@
             text('Draft saved on this device.');
         } catch { text('Could not save the draft on this device.'); }
         finally { $('save-draft').disabled = false; }
+    };
+    const deleteDraft = document.createElement('button');
+    deleteDraft.type = 'button';
+    deleteDraft.className = 'quiet';
+    deleteDraft.textContent = t('Delete saved draft');
+    $('save-draft').after(deleteDraft);
+    deleteDraft.onclick = async () => {
+        if (!account || !drafts) return;
+        try {
+            await drafts.remove(account, 'draft');
+            text('Saved draft deleted.');
+        } catch { text('Could not delete the saved draft.'); }
     };
     BallaghSession.ready.then(async ({user, unavailable}) => {
         const cached = unavailable && ApiClient.token() ? localStorage.getItem('currentUser') : null;
@@ -194,10 +211,10 @@
             publishToExplore, publishExplorePhoto: $('publish-explore-photo').checked,
             mediaName: attachment.name, mediaType: attachment.type, mediaSize: attachment.size
         });
-        if (await pending()) return text('Retry the queued report before submitting another.');
         if (publishToExplore && online() && checked !== key) {
             const params = new URLSearchParams({lat: data.lat, lng: data.lng, radius: '.2', category: data.issue, status: 'active'});
-            const {incidents} = await ApiClient.request('/api/incidents/nearby?' + params, {cache: 'no-store'});
+            const {incidents} = await ApiClient.request('/api/incidents/nearby?' + params, {cache: 'no-store', timeout: 4500})
+                .catch(error => { if (error.status === 401 || error.status === 403) throw error; return {incidents: []}; });
             checked = key;
             if (incidents.length) {
                 const link = document.createElement('a');
@@ -219,22 +236,17 @@
             delete data.phone;
             const serialized = JSON.stringify(data);
             if (submission?.serialized !== serialized) submission = {serialized, key:crypto.randomUUID()};
-            const queue = async () => {
-                if (!account || !drafts) throw new Error('You’re offline');
-                await drafts.save(account,'pending',{key:submission.key,payload:data});
-                text('Report queued for upload.');
-                notes.hidden = false;
-            };
-            if (!online()) { await queue(); return; }
-            try {
-                const {report} = await ApiClient.createReport(data, {key:submission.key,
-                    onProgress: fraction => { if (fraction < 1) progress.value = fraction * 100; else progress.removeAttribute('value'); }});
-                if (account) await drafts?.remove(account,'draft');
+            if (!account || !drafts) {
+                if (!online()) throw new Error('Sign in to save a report on this device.');
+                const {report} = await ApiClient.createReport(data, {key: submission.key,
+                    onProgress: fraction => { progress.value = fraction * 100; }});
                 return report;
-            } catch (failure) {
-                if (!(failure instanceof TypeError) && (failure.status || !/network|timeout|offline/i.test(failure.message))) throw failure;
-                await queue();
             }
+            await drafts.enqueue(account, {key: submission.key, payload: data});
+            text('Report queued for upload.');
+            notes.hidden = false;
+            if (online()) await sync();
+
         } finally {
             progress.hidden = true;
         }

@@ -1,4 +1,4 @@
-const version = 'ballagh-public-v15';
+const version = 'ballagh-public-v16';
 const pages = [
     'index2.html', 'auth.html', 'explore.html', 'incident.html', 'report.html', 'help.html',
     'track.html', 'Profile.html', 'support.html', 'policies.html', 'offline.html'
@@ -11,6 +11,9 @@ const assets = [
     'images/ballagh-512.png', 'images/ballagh-maskable.png', 'images/ballagh-touch.png',
     'images/member-city.svg', 'images/auth-neighborhood.svg', 'explore.js', 'explore.css',
     'help.js', 'track.js', 'track.css', 'profile.js', 'profile.css',
+    ...['leaflet.js','leaflet.css','images/layers.png','images/layers-2x.png',
+        'images/marker-icon.png','images/marker-icon-2x.png','images/marker-shadow.png'].map(name => 'vendor/leaflet/' + name),
+    ...['leaflet.markercluster.js','MarkerCluster.css','MarkerCluster.Default.css'].map(name => 'vendor/leaflet.markercluster/' + name),
     ...['en', 'arz', 'ar', 'fr', 'de', 'es', 'it'].map(lang => 'locales/' + lang + '.json')
 ];
 const scope = new URL(self.registration.scope);

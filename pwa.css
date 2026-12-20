@@ -12,3 +12,22 @@
     :is(input:not([type=checkbox],[type=radio]),textarea,select) { font-size:max(16px, 1em); }
     .ballagh-install-dialog { margin:auto auto max(12px, env(safe-area-inset-bottom, 0px)); }
 }
+.ballagh-startup { justify-self: center; display: grid; justify-items: center; gap: .65rem; padding: max(1rem, env(safe-area-inset-top)) 1rem; }
+.ballagh-startup strong { color: var(--ink); font-size: 1.5rem; }
+.ballagh-startup-mark { position: relative; display: grid; place-items: center; width: 4rem; height: 4rem; color: var(--action); }
+.ballagh-startup-mark svg { width: 1.9rem; animation: ballagh-pin 1.5s ease-in-out infinite; }
+.ballagh-startup-mark::after, button[aria-busy="true"]::after { content: ""; display: inline-block; box-sizing: border-box; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: ballagh-spin .8s linear infinite; }
+.ballagh-startup-mark::after { position: absolute; inset: 0; opacity: .55; }
+button[aria-busy="true"]::after { width: 1em; height: 1em; margin-inline-start: .5em; vertical-align: middle; }
+.ballagh-queue:not([hidden]) { margin-block: .75rem; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--white); }
+.ballagh-queue ul { padding-inline-start: 1.25rem; }
+.ballagh-skeleton { display: grid; gap: .65rem; margin-block: .8rem; }
+.ballagh-skeleton span { display: block; height: .85rem; width: 100%; border-radius: .45rem; background: var(--line); animation: ballagh-pulse 1s ease-in-out infinite alternate; }
+.ballagh-skeleton span:nth-child(2) { width: 77%; }
+.ballagh-skeleton span:nth-child(3) { width: 52%; }
+@keyframes ballagh-spin { to { transform: rotate(1turn); } }
+@keyframes ballagh-pin { 50% { transform: translateY(-.2rem); } }
+@keyframes ballagh-pulse { to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) {
+    .ballagh-startup-mark svg, .ballagh-startup-mark::after, button[aria-busy="true"]::after, .ballagh-skeleton span { animation: none; }
+}

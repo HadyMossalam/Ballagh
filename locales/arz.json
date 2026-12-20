@@ -445,5 +445,20 @@
   "Active": "نشط",
   "In Progress": "جاري التنفيذ",
   "Completed": "مكتمل",
-  "No requests match these filters.": "مفيش طلبات مطابقة للفلاتر دي."
+  "No requests match these filters.": "مفيش طلبات مطابقة للفلاتر دي.",
+  "You’re offline. Your reports will sync when you’re connected.": "أنت غير متصل بالإنترنت. ستتم مزامنة بلاغاتك عند عودة الاتصال.",
+  "Map tiles may be unavailable offline.": "قد لا تظهر خلفية الخريطة دون اتصال.",
+  "Pending reports": "البلاغات المعلقة",
+  "Last synchronized": "آخر مزامنة",
+  "Sync now": "زامن الآن",
+  "Retry failed submissions": "أعد محاولة إرسال البلاغات",
+  "Pending synchronization": "في انتظار المزامنة",
+  "Retry required": "يلزم إعادة المحاولة",
+  "Sign in to finish synchronization.": "سجّل الدخول لإكمال المزامنة.",
+  "Save assistance draft": "احفظ مسودة طلب المساعدة",
+  "Saved draft. Review it before sending. No assistance has been dispatched.": "تم حفظ المسودة. راجعها قبل الإرسال. لم تُرسل أي مساعدة.",
+  "Showing saved tracking summaries. Reconnect for live updates.": "نعرض ملخصات التتبع المحفوظة. اتصل لعرض التحديثات المباشرة.",
+  "Showing saved public incidents. Reconnect for live updates.": "نعرض البلاغات العامة المحفوظة. اتصل لعرض التحديثات المباشرة.",
+  "Delete saved draft": "احذف المسودة المحفوظة",
+  "Saved draft deleted.": "تم حذف المسودة المحفوظة."
 }

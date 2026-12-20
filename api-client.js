@@ -11,7 +11,6 @@ const ApiClient = (() => {
     const ready = native ? Promise.resolve().then(async () => {
         if (!secure) throw new Error('Secure session storage is unavailable.');
         const transient = sessionStorage.getItem(nativeSessionHint);
-        if (!transient) await secure.internalRemoveItem({prefixedKey: transientKey, sync: false});
         nativeToken = (await secure.internalGetItem({prefixedKey: transient ? transientKey : storageKey, sync: false})).data || '';
     }) : Promise.resolve();
     ready.catch(() => {});
@@ -61,9 +60,9 @@ const ApiClient = (() => {
         }
     }
 
-    async function clearSession() {
+    async function clearSession({preserveWork = false} = {}) {
         const user = localStorage.getItem(currentUserKey);
-        if (user) {
+        if (user && !preserveWork) {
             try { await window.BallaghReportDrafts?.clear(JSON.parse(user).id); } catch { /* Expired local draft. */ }
         }
         if (native && secure) {
@@ -101,7 +100,7 @@ const ApiClient = (() => {
             const response = await window.BallaghPlatform.plugins.CapacitorHttp.request({
                 url, headers, method: options.method || 'GET',
                 data: options.body ? JSON.parse(options.body) : undefined,
-                connectTimeout: 10000, readTimeout: 45000, disableRedirects: true
+                connectTimeout: options.timeout ?? 10000, readTimeout: options.timeout ?? 45000, disableRedirects: true
             });
             options.signal?.throwIfAborted();
             status = response.status;
@@ -109,7 +108,9 @@ const ApiClient = (() => {
         } else if (options.onProgress) {
             ({status, text} = await upload(url, headers, options));
         } else {
-            const response = await fetch(url, {...options, headers, credentials: 'same-origin'});
+            const deadline = AbortSignal.timeout(options.timeout ?? 20000);
+            const signal = options.signal ? AbortSignal.any([options.signal, deadline]) : deadline;
+            const response = await fetch(url, {...options, signal, headers, credentials: 'same-origin'});
             status = response.status;
             text = await response.text();
         }
@@ -173,7 +174,7 @@ const ApiClient = (() => {
             await clearSession();
             return result;
         }),
-        me: () => request("/api/me"),
+        me: () => request("/api/me", {timeout: 6500, cache: 'no-store'}),
         notifications: () => request("/api/me/notifications", {cache: "no-store"}),
         home: () => request("/api/me/home", {cache: "no-store"}),
         towQuote: payload => request("/api/tow/quote", {method: "POST", body: JSON.stringify(payload)}),

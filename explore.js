@@ -248,10 +248,13 @@
         const radius = Number(filters.get('distance'));
         if (radius && !(searchAnchor || current)) { setState('Locate yourself to use the distance filter.'); return; }
         setState(messages.loading);
+        const skeleton = window.BallaghLoading?.skeleton(messages.loading);
+        if (skeleton) state.after(skeleton);
         try {
             const data = await api('?' + params, {signal: request.signal});
             if (request.signal.aborted) return;
             if (!Array.isArray(data.incidents)) throw new Error('Invalid incident list');
+            window.BallaghReportDrafts?.savePublic(params.toString(), data.incidents).catch(() => {});
             rows = data.incidents.filter(row => b.contains(mapPoint(row)) && (!radius || distance(row) <= radius));
             truncated = data.truncated;
             render();
@@ -265,10 +268,14 @@
             setState(data.truncated ? 'Zoom in to see more incidents.' : rows.length ? '' : messages.empty);
         } catch (error) {
             if (request.signal.aborted) return;
-            rows = [];
+            const cached = await window.BallaghReportDrafts?.loadPublic(params.toString()).catch(() => null);
+            if (request.signal.aborted) return;
+            rows = cached ? cached.filter(row => b.contains(mapPoint(row)) && (!radius || distance(row) <= radius)) : [];
             truncated = false;
             render();
-            setState(messages.failed);
+            setState(cached ? 'Showing saved public incidents. Reconnect for live updates.' : messages.failed);
+        } finally {
+            skeleton?.remove();
         }
     }
     function schedule() {
@@ -401,6 +408,7 @@
     addLocateButton(document.getElementById('locate'));
     updateLocationButtons();
     retry.addEventListener('click', load);
+    window.addEventListener('ballagh-report-synced', schedule);
     filterOptions();
     map.on('moveend', schedule);
     map.on('click', event => {

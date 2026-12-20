@@ -171,6 +171,7 @@ loginForm.addEventListener("submit", async function(e) {
 
     const button = loginForm.querySelector('[type="submit"]');
     button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
     announce("Signing in...");
     try {
         const data = await ApiClient.login(email, password, document.getElementById('remember-session').checked);
@@ -184,6 +185,7 @@ loginForm.addEventListener("submit", async function(e) {
         announce(error.message || "Sign in failed");
     } finally {
         button.disabled = false;
+        button.removeAttribute('aria-busy');
     }
 });
 
@@ -228,6 +230,7 @@ registerForm.addEventListener("submit", async function(e) {
 
     const button = registerForm.querySelector('[type="submit"]');
     button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
     announce("Creating account...");
     try {
         await ApiClient.register({name, email, phone, password});
@@ -239,5 +242,6 @@ registerForm.addEventListener("submit", async function(e) {
         announce(error.message || "Registration failed");
     } finally {
         button.disabled = false;
+        button.removeAttribute('aria-busy');
     }
 });

@@ -1,22 +1,33 @@
 (() => {
+    const started = performance.now();
+    let deadline;
+    const bounded = new Promise((_, reject) => {
+        deadline = setTimeout(() => reject(new Error('Session verification timed out')), 7500);
+    });
     const ready = (async () => {
         try {
-            await ApiClient.ready;
+            await Promise.race([ApiClient.ready, bounded]);
             const token = ApiClient.token();
             if (!token) return {user: null};
-            if (ApiClient.needsMigration) return {user: await ApiClient.migrateSession()};
-            const {user} = await ApiClient.me();
+            if (!navigator.onLine || window.BallaghPlatform?.connected === false) {
+                return {user: null, unavailable: true};
+            }
+            if (ApiClient.needsMigration) return {user: await Promise.race([ApiClient.migrateSession(), bounded])};
+            const {user} = await Promise.race([ApiClient.me(), bounded]);
             if (ApiClient.token() !== token) return {user: null};
             await ApiClient.setSession({user});
             return {user};
         } catch (error) {
-            if (error.status === 401 || error.status === 403) {
-                await ApiClient.clearSession();
+            if (error.status === 401) {
+                await Promise.race([ApiClient.clearSession({preserveWork: true}), bounded]).catch(() => {});
                 return {user: null};
             }
             return {user: null, unavailable: true};
         }
-    })();
+    })().finally(() => {
+        clearTimeout(deadline);
+        performance.measure('ballagh-session', {start: started, end: performance.now()});
+    });
     window.BallaghSession = {ready};
     if (document.body.dataset.authRequired === 'true') {
         ready.then(({user, unavailable}) => {

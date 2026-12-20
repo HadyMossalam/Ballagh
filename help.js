@@ -212,6 +212,47 @@
         update();
     });
     update();
+    const savePreparation = document.createElement('button');
+    savePreparation.type = 'button';
+    savePreparation.className = 'quiet';
+    savePreparation.textContent = t('Save assistance draft');
+    const preparationStatus = document.createElement('p');
+    preparationStatus.setAttribute('role', 'status');
+    const submitButton = form.querySelector('[type="submit"]');
+    submitButton.before(savePreparation, preparationStatus);
+    let preparationOwner;
+    const preparationStore = window.BallaghReportDrafts;
+    savePreparation.disabled = true;
+    BallaghSession.ready.then(async session => {
+        let owner = session.user;
+        if (!owner && session.unavailable && ApiClient.token()) {
+            try { owner = JSON.parse(localStorage.getItem('currentUser')); } catch { /* No usable local account. */ }
+        }
+        if (!owner?.id || !preparationStore) return;
+        preparationOwner = owner.id;
+        savePreparation.disabled = false;
+        const draft = await preparationStore.load(preparationOwner, 'assistance-draft');
+        if (!draft || selected) return;
+        const index = items.findIndex(item => item.key === draft.service);
+        if (index < 0) return;
+        $('service-options').children[index]?.click();
+        if (map && draft.pickup) selectLocation([draft.pickup.lat, draft.pickup.lng], true);
+        if (map && draft.destination && selected?.tow) selectDestination(draft.destination);
+        $('address').value = $('tow-pickup-search').value = draft.address || '';
+        $('tow-destination').value = draft.destinationAddress || '';
+        preparationStatus.textContent = t('Saved draft. Review it before sending. No assistance has been dispatched.');
+    }).catch(() => {});
+    savePreparation.addEventListener('click', async () => {
+        if (!selected || !preparationOwner) return;
+        try {
+            await preparationStore.save(preparationOwner, 'assistance-draft', {
+                service: selected.key, ...readRoute(),
+                address: selected.tow ? $('tow-pickup-search').value : $('address').value,
+                destinationAddress: $('tow-destination').value
+            });
+            preparationStatus.textContent = t('Saved draft. Review it before sending. No assistance has been dispatched.');
+        } catch { preparationStatus.textContent = t('Could not save the draft on this device.'); }
+    });
     submitWith(async () => {
         if (!selected) return error('Please select a service', $('service-options').firstElementChild);
         const data = payload();
@@ -225,6 +266,7 @@
             ...data, service: selected.key, address: $('address').value.trim(), paymentMethod: payment(),
             ...(selected.tow && {towToken: routeData.token, destinationAddress: $('tow-destination').value.trim()})
         });
+        if (request?.id && preparationOwner) await preparationStore.remove(preparationOwner, 'assistance-draft').catch(() => {});
         return request;
     }, 'Assistance request submitted', 'Track request');
 })();

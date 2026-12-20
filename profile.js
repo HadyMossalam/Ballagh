@@ -1,7 +1,10 @@
 document.addEventListener("DOMContentLoaded", async () => {
+    const loading = window.BallaghLoading?.skeleton('Loading profile…');
+    document.querySelector('main')?.prepend(...(loading ? [loading] : []));
     const usersKey = "siteUsers";
     const currentUserKey = "currentUser";
     const {user: verifiedUser} = await BallaghSession.ready;
+    loading?.remove();
     const blockedContactsKey = "blockedContacts";
     const requestsKey = "assistanceRequests";
     const reportsKey = "issueReports";

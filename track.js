@@ -1,9 +1,15 @@
 document.addEventListener("DOMContentLoaded", async () => {
+    const loading = window.BallaghLoading?.skeleton('Loading tracking…');
+    document.getElementById('track-network-status')?.after(...(loading ? [loading] : []));
     const requestsKey = "assistanceRequests";
     const reportsKey = "issueReports";
-    const {user: currentUser} = await BallaghSession.ready;
-    if (!currentUser) return;
-    const isAdmin = currentUser && currentUser.role === "admin";
+    const session = await BallaghSession.ready;
+    let currentUser = session.user;
+    if (!currentUser && session.unavailable && ApiClient.token()) {
+        try { currentUser = JSON.parse(localStorage.getItem('currentUser')); } catch { /* Invalid local session hint. */ }
+    }
+    if (!currentUser) { loading?.remove(); return; }
+    const isAdmin = session.user?.role === "admin";
     if (isAdmin) {
         const userMode = document.createElement('button');
         userMode.className = 'mode-btn active';
@@ -138,12 +144,27 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (typeof ApiClient === "undefined" || window.location.protocol === "file:" || !ApiClient.token()) return;
 
         try {
+            if (session.unavailable || !navigator.onLine) throw new Error('Offline');
             const data = isAdmin ? await ApiClient.adminTrack() : await ApiClient.myTrack();
             saveRecords(requestsKey, data.requests || []);
             saveRecords(reportsKey, mergeLocalReportMedia(data.reports || []));
+            document.getElementById('track-network-status').hidden = true;
+            if (!isAdmin) {
+                const summaries = items => (items || []).map(({id, title, issue, service, status, createdAt, updatedAt}) =>
+                    ({id, title, issue, service, status, createdAt, updatedAt, userId: currentUser.id}));
+                window.BallaghReportDrafts?.save(currentUser.id, 'tracking', {
+                    requests: summaries(data.requests), reports: summaries(data.reports)
+                }).catch(() => {});
+            }
         } catch (error) {
             const status = document.getElementById('track-network-status');
-            status.textContent = t('Tracking is unavailable. Reconnect and try again.');
+            const permitted = !isAdmin && error.status !== 401 && error.status !== 403;
+            const saved = permitted && await window.BallaghReportDrafts?.load(currentUser.id, 'tracking').catch(() => null);
+            if (saved) {
+                saveRecords(requestsKey, saved.requests);
+                saveRecords(reportsKey, saved.reports);
+            }
+            status.textContent = t(saved ? 'Showing saved tracking summaries. Reconnect for live updates.' : 'Tracking is unavailable. Reconnect and try again.');
             status.hidden = false;
         }
     }
@@ -587,7 +608,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     await hydrateFromBackend();
+    loading?.remove();
     renderSummary();
     renderUserItems();
     renderAdminItems("requests");
+    window.addEventListener('ballagh-report-synced', async () => {
+        await hydrateFromBackend();
+        renderSummary();
+        renderUserItems();
+    });
 });

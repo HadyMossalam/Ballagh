@@ -16,8 +16,8 @@
 <script defer src="navigation.js?v=1"></script>
 <link rel="stylesheet" href="home.css?v=4">
 <link rel="stylesheet" href="service.css?v=3">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<script defer src="vendor/leaflet/leaflet.js"></script>
 <script defer src="geolocation.js?v=4"></script>
 <script defer src="home.js?v=3"></script>
     <link rel="stylesheet" href="pwa.css">
@@ -28,7 +28,15 @@
 </head>
 <body class="landing">
 <header class="site-header wrap"><a class="brand" href="index2.html">Ballagh <span lang="ar">بلاغ</span></a><nav aria-label="Main navigation"><a class="" href="#services"><span data-ar="الخدمات">Services</span></a><a class="" href="#how"><span data-ar="إزاي بيشتغل؟">How it works</span></a><a class="" href="track.html"><span data-ar="المتابعة">Track</span></a></nav><div class="actions"><button class="quiet" type="button" data-language>العربية</button><a class="" href="auth.html"><span data-ar="دخول">Log in</span></a><a class="button" href="#install"><span data-ar="نزّل بلاغ">Get Ballagh</span></a></div></header>
-<section class="wrap home-session-status" id="home-session-status" role="status" data-i18n>Checking your session…</section>
+<section class="wrap home-session-status" id="home-session-status" role="status">
+    <div class="ballagh-startup">
+        <div class="ballagh-startup-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        </div>
+        <strong>Ballagh <span lang="ar" dir="rtl">بلاغ</span></strong>
+        <span data-i18n>Checking your session…</span>
+    </div>
+</section>
 <main class="wrap member-home" id="member-home" hidden data-user-content>
     <div id="home-welcome"></div>
     <section id="home-active" hidden></section>
