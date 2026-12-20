@@ -3,7 +3,9 @@ const apiRoute = /^\/api\/(?:auth\/(?:login|register|logout|session)|(?:me|repor
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
-        if (url.pathname === '/') return Response.redirect(new URL('/index2.html', url), 302);
+        if (url.pathname === '/') {
+            return env.ASSETS.fetch(new Request(new URL('/index.html', url), request));
+        }
         if (!apiRoute.test(url.pathname)) return error(404, 'API route not found.');
 
         const origin = request.headers.get('Origin');
@@ -18,12 +20,14 @@ export default {
         const headers = new Headers(request.headers);
         headers.delete('Host');
         if (origin) headers.set('Origin', gateway.origin);
+        const timeout = AbortSignal.timeout(25_000);
         try {
             const upstream = await fetch(new URL(url.pathname + url.search, gateway), {
                 method: request.method,
                 headers,
                 body: request.body,
-                redirect: 'manual'
+                redirect: 'manual',
+                signal: timeout
             });
             if (upstream.status >= 300 && upstream.status < 400) {
                 return error(502, 'The Ballagh API gateway returned an unexpected redirect.');
@@ -32,6 +36,7 @@ export default {
             response.headers.set('Cache-Control', 'no-store');
             return response;
         } catch {
+            if (timeout.aborted) return error(504, 'The Ballagh API gateway timed out. Please try again.');
             return error(502, 'The Ballagh API gateway could not be reached.');
         }
     }
