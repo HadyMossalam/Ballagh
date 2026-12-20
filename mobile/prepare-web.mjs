@@ -72,6 +72,10 @@ for (const file of files.filter(file => file.endsWith('.html'))) {
             html = html.replace('id="ballagh-build-info" hidden></p>',
                 `id="ballagh-build-info" dir="ltr">Ballagh ${release.version} · Build ${release.build} · ${release.commit.slice(0, 12)}</p>`);
         }
+        if (file === 'index2.html') {
+            html = html.replace('id="ballagh-startup-build" hidden></small>',
+                `id="ballagh-startup-build" dir="ltr">v${release.version} · Build ${release.build}</small>`);
+        }
     }
     await writeFile(destination, html);
 }

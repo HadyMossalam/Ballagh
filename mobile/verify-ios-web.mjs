@@ -24,7 +24,7 @@ for (const [file, expected] of Object.entries(build.hashes)) {
     assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, `Asset differs: ${file}`);
 }
 for (const [file, marker] of [
-    ['index2.html', 'ballagh-startup'], ['session.js', 'Session verification timed out'],
+    ['index2.html', `id="ballagh-startup-build" dir="ltr">v${build.version} · Build ${build.build}`], ['session.js', 'Session verification timed out'],
     ['geolocation.js', 'checkPermissions'], ['report-drafts.js', 'pending:'],
     ['pwa.js', 'ballagh-queue'], ['pwa.css', 'ballagh-skeleton'],
     ['Profile.html', `Ballagh ${build.version} · Build ${build.build} · ${build.commit.slice(0, 12)}`]

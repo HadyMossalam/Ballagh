@@ -41,6 +41,7 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
           xcodebuild -version
           npm ci --prefix mobile
+          rm -rf mobile/www mobile/ios/App/App/public
           if [[ "$BALLAGH_GPS_DIAGNOSTICS" == true ]]; then
             node mobile/prepare-web.mjs --require-gateway --gps-diagnostics
           else
@@ -50,6 +51,7 @@ jobs:
           npx cap sync ios
       - name: Build for a physical iPhone without signing
         run: |
+          rm -rf "$RUNNER_TEMP/ballagh-ios"
           xcodebuild \
             -project mobile/ios/App/App.xcodeproj \
             -scheme App \
@@ -60,7 +62,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY='' \
-            build
+            clean build
       - name: Verify and package the iPhone app
         run: |
           set -euo pipefail
