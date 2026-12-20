@@ -2,7 +2,7 @@
 
 ## Cloudflare Pages alternative
 
-In **Workers & Pages → Create application → Pages → Connect to Git**, select the private Ballagh repository and `main`. Use no framework preset, keep the root at the repository root, set the build command to `node mobile/prepare-web.mjs --static`, and set the output directory to `dist-cloudflare`. The root `functions/` directory supplies the Pages API adapter. The build limits Function invocations to API routes.
+In **Workers & Pages → Create application → Pages → Connect to Git**, select the private Ballagh repository and `main`. Use no framework preset, keep the root at the repository root, set the build command to `node mobile/prepare-web.mjs --static`, and set the output directory to `dist-cloudflare`. The root `functions/` directory supplies the Pages homepage route and API adapter. The build limits Function invocations to the homepage and API routes.
 
 Set the production runtime variable `BALLAGH_API_ORIGIN` under **Settings → Variables and Secrets** and redeploy. Use the same HTTPS Nginx origin for both native builds. Configure it separately for Preview only if preview builds should connect to a backend.
 

@@ -42,7 +42,7 @@ for (const file of [...files, ...publicAssets]) {
 await cp(path.join(output,'index2.html'), path.join(output,'index.html'));
 if (staticBuild) {
     await writeFile(path.join(output, '_routes.json'), JSON.stringify({
-        version: 1, include: ['/api', '/api/*'], exclude: []
+        version: 1, include: ['/', '/api', '/api/*'], exclude: []
     }));
     process.exit(0);
 }
