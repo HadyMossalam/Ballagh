@@ -1,12 +1,22 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const staticBuild = process.argv.includes('--static');
 const gpsDiagnostics = !staticBuild && process.argv.includes('--gps-diagnostics');
 const output = staticBuild ? path.join(root, 'dist-cloudflare') : path.join(root, 'mobile', 'www');
 const configured = staticBuild ? '' : process.env.BALLAGH_MOBILE_ORIGIN;
+const release = !staticBuild && process.env.BALLAGH_RELEASE_COMMIT ? {
+    version: process.env.BALLAGH_RELEASE_VERSION,
+    build: process.env.BALLAGH_RELEASE_BUILD,
+    commit: process.env.BALLAGH_RELEASE_COMMIT
+} : null;
+if (release && (!/^\d+\.\d+\.\d+$/.test(release.version) ||
+    !/^[1-9]\d*$/.test(release.build) || !/^[a-f0-9]{40}$/.test(release.commit))) {
+    throw new Error('Invalid native release metadata.');
+}
 if (!staticBuild && process.argv.includes('--require-gateway') && !configured) {
     throw new Error('Set BALLAGH_MOBILE_ORIGIN before packaging a release.');
 }
@@ -51,13 +61,23 @@ if (staticBuild) {
     process.exit(0);
 }
 const init = '<script src="native-env.js"></script>';
+const revision = release && `${release.version}-${release.build}-${release.commit.slice(0, 12)}`;
 for (const file of files.filter(file => file.endsWith('.html'))) {
     const destination = path.join(output,file);
-    await writeFile(destination, (await readFile(destination,'utf8')).replace('<head>', '<head>\n    ' + init));
+    let html = (await readFile(destination,'utf8')).replace('<head>', '<head>\n    ' + init);
+    if (release) {
+        html = html.replace(/\b(src|href)="([\w./-]+\.(?:js|css))(?:\?[^"]*)?"/g,
+            (_, attribute, asset) => `${attribute}="${asset}?build=${revision}"`);
+        if (file === 'Profile.html') {
+            html = html.replace('id="ballagh-build-info" hidden></p>',
+                `id="ballagh-build-info" dir="ltr">Ballagh ${release.version} · Build ${release.build} · ${release.commit.slice(0, 12)}</p>`);
+        }
+    }
+    await writeFile(destination, html);
 }
 await cp(path.join(output,'index2.html'), path.join(output,'index.html'));
 await writeFile(path.join(output,'native-env.js'), 'window.APP_CONFIG = ' + JSON.stringify({
-    apiBaseUrl, ...(gpsDiagnostics && {gpsDiagnostics})
+    apiBaseUrl, ...(gpsDiagnostics && {gpsDiagnostics}), ...(release && {release})
 }) + ';\n');
 for (const file of ['gps-diagnostics.html', 'gps-diagnostics.js']) {
     const destination = path.join(output, file);
@@ -69,5 +89,14 @@ if (gpsDiagnostics) {
     const html = await readFile(home, 'utf8');
     await writeFile(home, html.replace('</main>', '<p><a href="gps-diagnostics.html">GPS Diagnostics</a></p></main>'));
     await cp(home, path.join(output, 'index.html'));
+}
+if (release) {
+    const packaged = [...files, ...publicAssets, 'index.html', 'native-env.js',
+        ...(gpsDiagnostics ? ['gps-diagnostics.html', 'gps-diagnostics.js'] : [])];
+    const hashes = Object.fromEntries(await Promise.all(packaged.map(async file =>
+        [file, createHash('sha256').update(await readFile(path.join(output, file))).digest('hex')])));
+    await writeFile(path.join(output, 'build-info.json'), JSON.stringify({...release, hashes}, null, 2));
+} else {
+    await rm(path.join(output, 'build-info.json'), {force: true});
 }
 if (!apiBaseUrl) console.warn('Native UI assets are ready. Set BALLAGH_MOBILE_ORIGIN before building a connected app.');

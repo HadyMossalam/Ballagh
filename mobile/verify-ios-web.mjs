@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+
+const app = process.argv[2];
+assert.ok(app, 'Pass the compiled App.app directory');
+const read = (file, encoding) => readFile(path.join(app, file), encoding);
+const config = JSON.parse(await read('capacitor.config.json', 'utf8'));
+assert.equal(config.appId, 'com.ballagh.app');
+assert.equal(config.server.url, undefined, 'The native UI must load from the app bundle');
+assert.equal(config.server.hostname, 'localhost');
+assert.equal(config.server.iosScheme, 'capacitor');
+assert.equal(config.server.startPath, '/index2.html');
+for (const plugin of ['GeolocationPlugin', 'SecureStorage', 'CAPNetworkPlugin', 'CAPCameraPlugin']) {
+    assert.ok(config.packageClassList.includes(plugin), `Missing native plugin ${plugin}`);
+}
+const build = JSON.parse(await read('public/build-info.json', 'utf8'));
+assert.equal(build.commit, process.env.GITHUB_SHA);
+assert.equal(build.version, process.env.BALLAGH_RELEASE_VERSION);
+assert.equal(build.build, process.env.BALLAGH_RELEASE_BUILD);
+for (const [file, expected] of Object.entries(build.hashes)) {
+    const bytes = await read(path.join('public', file));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, `Asset differs: ${file}`);
+}
+for (const [file, marker] of [
+    ['index2.html', 'ballagh-startup'], ['session.js', 'Session verification timed out'],
+    ['geolocation.js', 'checkPermissions'], ['report-drafts.js', 'pending:'],
+    ['pwa.js', 'ballagh-queue'], ['pwa.css', 'ballagh-skeleton'],
+    ['Profile.html', `Ballagh ${build.version} · Build ${build.build} · ${build.commit.slice(0, 12)}`]
+]) {
+    assert.ok(build.hashes[file], `Missing asset from manifest: ${file}`);
+    assert.ok((await read('public/' + file, 'utf8')).includes(marker), `Missing release feature in ${file}`);
+}
+console.log(`Verified ${Object.keys(build.hashes).length} packaged asset hashes for ${build.commit}`);

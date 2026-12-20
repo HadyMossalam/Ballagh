@@ -27,6 +27,15 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: mobile/package-lock.json
+      - name: Read native release version
+        run: |
+          project=mobile/ios/App/App.xcodeproj/project.pbxproj
+          version=$(awk -F '[ =;]+' '/MARKETING_VERSION =/{print $(NF-1);exit}' "$project")
+          build=$(awk -F '[ =;]+' '/CURRENT_PROJECT_VERSION =/{print $(NF-1);exit}' "$project")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$build" =~ ^[1-9][0-9]*$ ]]
+          echo "BALLAGH_RELEASE_VERSION=$version" >> "$GITHUB_ENV"
+          echo "BALLAGH_RELEASE_BUILD=$build" >> "$GITHUB_ENV"
+          echo "BALLAGH_RELEASE_COMMIT=$GITHUB_SHA" >> "$GITHUB_ENV"
       - name: Prepare the existing Capacitor iOS project
         run: |
           sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
@@ -58,20 +67,27 @@ jobs:
           app="$RUNNER_TEMP/ballagh-ios/Build/Products/Release-iphoneos/App.app"
           test -d "$app"
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleSupportedPlatforms:0' "$app/Info.plist")" = iPhoneOS
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")" = com.ballagh.app
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")" = "$BALLAGH_RELEASE_VERSION"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Info.plist")" = "$BALLAGH_RELEASE_BUILD"
           file "$app/App"
           lipo -archs "$app/App" | grep -qw arm64
           /usr/libexec/PlistBuddy -c 'Print NSLocationWhenInUseUsageDescription' "$app/Info.plist"
           /usr/libexec/PlistBuddy -c 'Print NSLocationAlwaysAndWhenInUseUsageDescription' "$app/Info.plist"
           node -e 'if (!JSON.parse(require("node:fs").readFileSync(process.argv[1])).packageClassList.includes("GeolocationPlugin")) process.exit(1)' "$app/capacitor.config.json"
           node --test tests/native-api-config.test.cjs
+          node mobile/verify-ios-web.mjs "$app"
           node -e 'const vm = require("node:vm"); const fs = require("node:fs"); const context = {window: {}}; vm.runInNewContext(fs.readFileSync(process.argv[1], "utf8"), context); require("node:assert/strict").equal(context.window.APP_CONFIG.apiBaseUrl, new URL(process.env.BALLAGH_MOBILE_ORIGIN).origin + "/api");' "$app/public/native-env.js"
           mkdir -p "$RUNNER_TEMP/ballagh-package/Payload"
           cp -R "$app" "$RUNNER_TEMP/ballagh-package/Payload/App.app"
           cd "$RUNNER_TEMP/ballagh-package"
-          zip -qry "$GITHUB_WORKSPACE/Ballagh.ipa" Payload
-          unzip -t "$GITHUB_WORKSPACE/Ballagh.ipa" | tail -1
+          printf -v padded_build '%03d' "$BALLAGH_RELEASE_BUILD"
+          ipa="$GITHUB_WORKSPACE/Ballagh-v$BALLAGH_RELEASE_VERSION-Build-$padded_build.ipa"
+          zip -qry "$ipa" Payload
+          unzip -t "$ipa" | tail -1
+          shasum -a 256 "$ipa"
       - uses: actions/upload-artifact@v4
         with:
           name: Ballagh-iPhone-unsigned
-          path: Ballagh.ipa
+          path: Ballagh-v*-Build-*.ipa
           if-no-files-found: error
