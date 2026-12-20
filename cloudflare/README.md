@@ -1,5 +1,13 @@
 # Deploy Ballagh on Workers
 
+## Cloudflare Pages alternative
+
+In **Workers & Pages → Create application → Pages → Connect to Git**, select the private Ballagh repository and `main`. Use no framework preset, keep the root at the repository root, set the build command to `node mobile/prepare-web.mjs --static`, and set the output directory to `dist-cloudflare`. The root `functions/` directory supplies the Pages API adapter. The build limits Function invocations to API routes.
+
+Set the production runtime variable `BALLAGH_API_ORIGIN` under **Settings → Variables and Secrets** and redeploy. Use the same HTTPS Nginx origin for both native builds. Configure it separately for Preview only if preview builds should connect to a backend.
+
+## Existing Workers deployment
+
 Connect the existing GitHub repository to Workers Builds. Set the root directory to `/` (repository root), leave the dashboard build command blank, and use `npx wrangler deploy` as the deploy command. Wrangler runs `node mobile/prepare-web.mjs --static` through its build configuration and publishes `./dist-cloudflare`. The configuration names the Worker `ballagh`.
 
 Only the explicitly listed frontend files are copied. Keep frontend build output out of Git. Run the build followed by `npx --yes wrangler@4 deploy --dry-run` to validate locally.

@@ -319,10 +319,11 @@
     const city = document.querySelector('.community-city');
     if (city && 'IntersectionObserver' in window) {
         const toggle = city.querySelector('.city-motion-toggle');
+        const controls = toggle.closest('details');
         const motion = matchMedia('(prefers-reduced-motion: reduce)');
         const updateMotion = () => {
             city.classList.toggle('city-ready', !motion.matches);
-            toggle.hidden = motion.matches;
+            controls.hidden = motion.matches;
         };
         updateMotion();
         motion.addEventListener('change', updateMotion);

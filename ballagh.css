@@ -220,6 +220,8 @@ body .form-container form { border: 0; }
 .city-caption { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; color: var(--muted); font-size: .82rem; }
 .city-caption p { flex: 1 1 19ch; }
 .city-motion-toggle { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: inherit; text-decoration: underline; }
+.city-motion-controls summary { min-inline-size: 44px; min-block-size: 44px; line-height: 44px; cursor: pointer; text-align: center; list-style: none; }
+.city-motion-controls summary::-webkit-details-marker { display: none; }
 .city-check, .city-repair { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
     .city-ready :is(.city-problem, .city-marker, .city-check, .city-repair, .city-car, .city-canopy) {

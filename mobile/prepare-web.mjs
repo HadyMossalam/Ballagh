@@ -40,7 +40,12 @@ for (const file of [...files, ...publicAssets]) {
     await cp(path.join(root, file), path.join(output, file));
 }
 await cp(path.join(output,'index2.html'), path.join(output,'index.html'));
-if (staticBuild) process.exit(0);
+if (staticBuild) {
+    await writeFile(path.join(output, '_routes.json'), JSON.stringify({
+        version: 1, include: ['/api', '/api/*'], exclude: []
+    }));
+    process.exit(0);
+}
 const init = '<script src="native-env.js"></script>';
 for (const file of files.filter(file => file.endsWith('.html'))) {
     const destination = path.join(output,file);
