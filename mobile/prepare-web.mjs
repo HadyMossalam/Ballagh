@@ -4,6 +4,7 @@ import path from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const staticBuild = process.argv.includes('--static');
+const gpsDiagnostics = !staticBuild && process.argv.includes('--gps-diagnostics');
 const output = staticBuild ? path.join(root, 'dist-cloudflare') : path.join(root, 'mobile', 'www');
 const configured = staticBuild ? '' : process.env.BALLAGH_MOBILE_ORIGIN;
 if (!staticBuild && process.argv.includes('--require-gateway') && !configured) {
@@ -52,5 +53,18 @@ for (const file of files.filter(file => file.endsWith('.html'))) {
     await writeFile(destination, (await readFile(destination,'utf8')).replace('<head>', '<head>\n    ' + init));
 }
 await cp(path.join(output,'index2.html'), path.join(output,'index.html'));
-await writeFile(path.join(output,'native-env.js'), 'window.APP_CONFIG = ' + JSON.stringify({apiBaseUrl}) + ';\n');
+await writeFile(path.join(output,'native-env.js'), 'window.APP_CONFIG = ' + JSON.stringify({
+    apiBaseUrl, ...(gpsDiagnostics && {gpsDiagnostics})
+}) + ';\n');
+for (const file of ['gps-diagnostics.html', 'gps-diagnostics.js']) {
+    const destination = path.join(output, file);
+    if (gpsDiagnostics) await cp(path.join(root, 'mobile', file), destination);
+    else await rm(destination, {force: true});
+}
+if (gpsDiagnostics) {
+    const home = path.join(output, 'index2.html');
+    const html = await readFile(home, 'utf8');
+    await writeFile(home, html.replace('</main>', '<p><a href="gps-diagnostics.html">GPS Diagnostics</a></p></main>'));
+    await cp(home, path.join(output, 'index.html'));
+}
 if (!apiBaseUrl) console.warn('Native UI assets are ready. Set BALLAGH_MOBILE_ORIGIN before building a connected app.');

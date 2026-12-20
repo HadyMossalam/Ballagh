@@ -4,6 +4,8 @@
 <dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Ballagh uses your location when you choose Locate Me to place a report or roadside pickup on the map.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Ballagh uses your location when you choose Locate Me to place a report or roadside pickup on the map.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Ballagh opens your camera when you choose to attach incident evidence.</string>
 	<key>NSMicrophoneUsageDescription</key>

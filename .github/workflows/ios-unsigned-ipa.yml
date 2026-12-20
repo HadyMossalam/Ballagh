@@ -7,6 +7,10 @@ on:
         description: HTTPS Ballagh gateway reachable from the iPhone
         required: true
         type: string
+      gps_diagnostics:
+        description: Include the temporary on-device GPS diagnostic page
+        type: boolean
+        default: false
 
 jobs:
   build-ios:
@@ -15,6 +19,7 @@ jobs:
       contents: read
     env:
       BALLAGH_MOBILE_ORIGIN: ${{ inputs.gateway_origin }}
+      BALLAGH_GPS_DIAGNOSTICS: ${{ inputs.gps_diagnostics }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,7 +32,11 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
           xcodebuild -version
           npm ci --prefix mobile
-          node mobile/prepare-web.mjs --require-gateway
+          if [[ "$BALLAGH_GPS_DIAGNOSTICS" == true ]]; then
+            node mobile/prepare-web.mjs --require-gateway --gps-diagnostics
+          else
+            node mobile/prepare-web.mjs --require-gateway
+          fi
           cd mobile
           npx cap sync ios
       - name: Build for a physical iPhone without signing
@@ -51,6 +60,9 @@ jobs:
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleSupportedPlatforms:0' "$app/Info.plist")" = iPhoneOS
           file "$app/App"
           lipo -archs "$app/App" | grep -qw arm64
+          /usr/libexec/PlistBuddy -c 'Print NSLocationWhenInUseUsageDescription' "$app/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print NSLocationAlwaysAndWhenInUseUsageDescription' "$app/Info.plist"
+          node -e 'if (!JSON.parse(require("node:fs").readFileSync(process.argv[1])).packageClassList.includes("GeolocationPlugin")) process.exit(1)' "$app/capacitor.config.json"
           node --test tests/native-api-config.test.cjs
           node -e 'const vm = require("node:vm"); const fs = require("node:fs"); const context = {window: {}}; vm.runInNewContext(fs.readFileSync(process.argv[1], "utf8"), context); require("node:assert/strict").equal(context.window.APP_CONFIG.apiBaseUrl, new URL(process.env.BALLAGH_MOBILE_ORIGIN).origin + "/api");' "$app/public/native-env.js"
           mkdir -p "$RUNNER_TEMP/ballagh-package/Payload"

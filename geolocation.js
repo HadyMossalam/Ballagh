@@ -15,23 +15,37 @@
         request?.abort();
     }
 
-    function locationProvider() {
-        const platform = window.BallaghPlatform;
-        if (!platform?.native) return navigator.geolocation;
-        const native = platform.plugins.Geolocation;
-        if (!native) return null;
-        const errorCode = failure => ({
-            'OS-PLUG-GLOC-0003': 1, 'OS-PLUG-GLOC-0009': 1, 'OS-PLUG-GLOC-0010': 3
-        })[failure?.code] || 2;
+    const diagnostics = {};
+    const denied = new Set([1, 'OS-PLUG-GLOC-0003', 'OS-PLUG-GLOC-0008']);
+    const retryable = new Set([2, 3, 'OS-PLUG-GLOC-0002', 'OS-PLUG-GLOC-0010', 'BALLAGH_GPS_TIMEOUT']);
+    function fail(code, message) {
+        return Object.assign(new Error(message), {code});
+    }
+
+    function nativeProvider(plugin) {
         return {
             watchPosition(success, failure, options) {
-                return native.watchPosition(options, (position, error) => {
-                    if (error) failure({code: errorCode(error)});
+                return plugin.watchPosition(options, (position, error) => {
+                    if (error) failure(error);
                     else if (position) success(position);
-                }).catch(error => { throw {code: errorCode(error)}; });
+                });
             },
-            clearWatch(id) { native.clearWatch({id}).catch(() => {}); }
+            clearWatch(id) { plugin.clearWatch({id}).catch(() => {}); }
         };
+    }
+
+    async function authorize(plugin, signal) {
+        let status = await plugin.checkPermissions();
+        signal.throwIfAborted();
+        diagnostics.services = 'enabled';
+        if ([status.location, status.coarseLocation].some(value => value?.startsWith('prompt'))) {
+            status = await plugin.requestPermissions();
+            signal.throwIfAborted();
+        }
+        diagnostics.permission = status;
+        if (status.location !== 'granted' && status.coarseLocation !== 'granted') {
+            throw fail('BALLAGH_GPS_DENIED', 'Location permission is denied.');
+        }
     }
 
     function sample(geolocation, options, signal) {
@@ -48,7 +62,9 @@
             };
             const abort = () => finish(reject, signal.reason);
             // Native timeouts can exclude time spent waiting for user consent.
-            const deadline = setTimeout(() => finish(reject, {code: 3}), options.timeout);
+            const deadline = setTimeout(() => finish(reject, fail(
+                'BALLAGH_GPS_TIMEOUT', 'The location provider did not respond before the app deadline.'
+            )), options.timeout + 1000);
             if (signal.aborted) return abort();
             signal.addEventListener('abort', abort, {once: true});
             try {
@@ -70,41 +86,77 @@
     function find() {
         if (pending && !request.signal.aborted) return pending;
         if (!window.isSecureContext && !window.BallaghPlatform?.native) return Promise.reject(messages.insecure);
-        const geolocation = locationProvider();
-        if (!geolocation?.watchPosition || !geolocation.clearWatch) return Promise.reject(messages.unsupported);
-        const policy = document.permissionsPolicy ?? document.featurePolicy;
-        if (!window.BallaghPlatform?.native && policy && !policy.allowsFeature('geolocation')) return Promise.reject(messages[1]);
+        const platform = window.BallaghPlatform;
+        const native = platform?.native === true;
+        const plugin = native ? platform.plugins.Geolocation : null;
+        const available = native && window.Capacitor?.isPluginAvailable?.('Geolocation') === true;
+        const provider = native ? (available && nativeProvider(plugin)) : navigator.geolocation;
         const controller = new AbortController();
         const {signal} = controller;
         request = controller;
-        const deadline = performance.now() + 12000;
-        const refine = () => {
-            const remaining = deadline - performance.now();
-            if (remaining < 750) return Promise.reject({code: 3});
-            return sample(geolocation, {enableHighAccuracy: true, timeout: Math.min(5500, remaining), maximumAge: 0}, signal);
+        for (const key of Object.keys(diagnostics)) delete diagnostics[key];
+        Object.assign(diagnostics, {platform: window.Capacitor?.getPlatform?.() || 'web',
+            native, pluginAvailable: available, services: 'unknown'});
+        const start = performance.now();
+        const acquire = async (high, timeout) => {
+            const coords = await sample(provider, {enableHighAccuracy: high, timeout, maximumAge: 0}, signal);
+            if (!Number.isFinite(coords.latitude) || !Number.isFinite(coords.longitude) ||
+                Math.abs(coords.latitude) > 90 || Math.abs(coords.longitude) > 180 ||
+                !Number.isFinite(coords.accuracy) || coords.accuracy < 0) {
+                throw fail(2, 'The location provider returned invalid coordinates.');
+            }
+            return coords;
         };
-        pending = sample(geolocation, {enableHighAccuracy: false, timeout: 12000, maximumAge: 60000}, signal)
-            .then(async initial => {
-                if (!(initial.accuracy > 1500)) return initial;
-                try {
-                    const better = await refine();
-                    return better.accuracy < initial.accuracy ? better : initial;
-                } catch (error) {
-                    if (signal.aborted || error.code === 1) throw error;
-                    return initial;
+        pending = Promise.resolve().then(async () => {
+            if (native && (!available || !plugin)) {
+                throw fail('BALLAGH_GPS_PLUGIN', 'The native Geolocation plugin is unavailable in this build.');
+            }
+            if (!provider?.watchPosition || !provider.clearWatch) throw fail('unsupported', messages.unsupported);
+            const policy = document.permissionsPolicy ?? document.featurePolicy;
+            if (!native && policy && !policy.allowsFeature('geolocation')) throw fail(1, messages[1]);
+            if (native) await authorize(plugin, signal);
+            let initial;
+            try {
+                initial = await acquire(false, 9000);
+            } catch (error) {
+                if (signal.aborted || !retryable.has(error.code)) throw error;
+                diagnostics.firstAttemptError = {code: error.code, message: error.message};
+            }
+            if (initial && initial.accuracy <= 1500) return initial;
+            try {
+                const better = await acquire(true, 12000);
+                return !initial || better.accuracy < initial.accuracy ? better : initial;
+            } catch (error) {
+                if (!initial || signal.aborted || !retryable.has(error.code)) throw error;
+                diagnostics.retryError = {code: error.code, message: error.message};
+                return initial;
+            }
+        }).then(coords => {
+            signal.throwIfAborted();
+            if (window.APP_CONFIG?.gpsDiagnostics) diagnostics.fix = {
+                latitude: coords.latitude, longitude: coords.longitude, accuracy: coords.accuracy
+            };
+            diagnostics.elapsedMs = Math.round(performance.now() - start);
+            return coords;
+        }).catch(error => {
+            if (signal.aborted) throw signal.reason;
+            diagnostics.elapsedMs = Math.round(performance.now() - start);
+            diagnostics.error = {code: error.code ?? null, message: error.message ?? String(error)};
+            if (error.code === 'OS-PLUG-GLOC-0007') diagnostics.services = 'disabled';
+            const noPermission = denied.has(error.code) || error.code === 'BALLAGH_GPS_DENIED';
+            let message = messages[error.code] || messages[2];
+            if (native) {
+                if (noPermission || diagnostics.services === 'disabled') {
+                    message = diagnostics.platform === 'ios'
+                        ? 'Open Settings → Privacy & Security → Location Services, turn it on, then choose Ballagh → While Using the App. Or select a point on the map.'
+                        : 'Enable Location and allow Ballagh location access in Android Settings, or select a point on the map.';
+                } else if ([3, 'OS-PLUG-GLOC-0010', 'BALLAGH_GPS_TIMEOUT'].includes(error.code)) {
+                    message = messages[3];
                 }
-            }, error => {
-                if (signal.aborted || error.code !== 2) throw error;
-                return refine();
-            })
-            .then(coords => {
-                if (signal.aborted) throw signal.reason;
-                if (!Number.isFinite(coords.latitude) || !Number.isFinite(coords.longitude) ||
-                    Math.abs(coords.latitude) > 90 || Math.abs(coords.longitude) > 180 ||
-                    !Number.isFinite(coords.accuracy) || coords.accuracy < 0) throw {code: 2};
-                return coords;
-            })
-            .catch(error => { throw signal.aborted ? signal.reason : (messages[error.code] || messages[2]); })
+                message = t(message) + ' (' + (error.code ?? 'no code') + ': ' + diagnostics.error.message + ')';
+            }
+            throw message;
+        })
             .finally(() => {
                 if (request !== controller) return;
                 pending = request = undefined;
@@ -261,5 +313,8 @@
         return root;
     }
 
+    if (window.APP_CONFIG?.gpsDiagnostics) {
+        window.BallaghGpsDiagnostics = () => JSON.parse(JSON.stringify(diagnostics));
+    }
     window.BallaghGeo = {find, cancel, loading, center, motion, zoom, icon, outline, deviceMarker, controls, button, address, addressControl, searchControl};
 })();
