@@ -1,6 +1,6 @@
 # Deploy Ballagh on Workers
 
-Connect the existing GitHub repository to Workers Builds. Set the root directory to `/` (repository root), the build command to `node mobile/prepare-web.mjs --static`, and the deploy command to `npx --yes wrangler@4 deploy`. Wrangler publishes `./dist-cloudflare`. The configuration names the Worker `ballagh`. If the existing dashboard Worker has a different name, match that name in `wrangler.jsonc` before deploying.
+Connect the existing GitHub repository to Workers Builds. Set the root directory to `/` (repository root), leave the dashboard build command blank, and use `npx wrangler deploy` as the deploy command. Wrangler runs `node mobile/prepare-web.mjs --static` through its build configuration and publishes `./dist-cloudflare`. The configuration names the Worker `ballagh`.
 
 Only the explicitly listed frontend files are copied. Keep frontend build output out of Git. Run the build followed by `npx --yes wrangler@4 deploy --dry-run` to validate locally.
 
