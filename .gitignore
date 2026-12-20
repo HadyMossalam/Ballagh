@@ -28,6 +28,8 @@ docker/import/*
 /backups/
 /mobile/node_modules/
 /mobile/www/
+/dist-cloudflare/
+/.wrangler/
 /mobile/artifacts/
 /mobile/android/app/src/main/assets/public/
 /mobile/ios/App/App/public/

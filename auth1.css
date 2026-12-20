@@ -155,7 +155,13 @@ body.auth-page .auth-footer { display: flex; justify-content: center; flex-wrap:
     transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 .auth-wrapper .input-group input:focus { border-color: var(--action); }
-.auth-wrapper .input-group input::placeholder { color: transparent; }
+.auth-wrapper .input-group input::placeholder { color: var(--muted); opacity: .72; }
+.auth-wrapper .input-group input:-webkit-autofill,
+.auth-wrapper .input-group input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--ink);
+    caret-color: var(--ink);
+    box-shadow: 0 0 0 1000px var(--paper) inset;
+}
 .auth-wrapper .icon.right.eye-icon { width: 42px; height: 44px; inset-inline-end: 1px; }
 .auth-wrapper .btn-primary { border-radius: 11px; margin-top: 6px; transition: transform .15s ease, background-color .18s ease, box-shadow .18s ease; }
 .auth-wrapper .btn-primary:hover { background: #9e172a; box-shadow: 0 7px 16px #78152435; }
@@ -209,3 +215,16 @@ body.auth-page .auth-footer { gap: 8px 24px; font-size: .875rem; }
 }
 .auth-remember { display:flex; align-items:center; gap:8px; margin-block:4px 10px; font-size:.85rem; }
 .auth-remember input { width:18px; height:18px; accent-color:var(--action); }
+@media (max-width: 600px) {
+    .auth-page .navbar { flex-wrap: nowrap; align-items: center; }
+    .auth-back { order: initial; flex-basis: auto; margin-inline-start: auto; }
+    .auth-wrapper { justify-content: flex-start; gap: 10px; padding: 12px 12px calc(16px + env(safe-area-inset-bottom)); }
+    .auth-wrapper .container { border-radius: 18px; }
+    .auth-wrapper .form-container form { padding: 22px 18px; }
+    .auth-wrapper .form-container p { margin-bottom: 14px; font-size: .95rem; }
+    .auth-wrapper .input-group { margin-bottom: 12px; }
+    .auth-wrapper .input-group input { min-height: 50px; }
+    .auth-wrapper .btn-primary { min-height: 50px; }
+    .auth-mobile-switch { width: 100%; max-width: 600px; }
+    body.auth-page .auth-footer { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+}

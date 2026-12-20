@@ -27,7 +27,9 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
           xcodebuild -version
           npm ci --prefix mobile
-          npm run sync --prefix mobile
+          node mobile/prepare-web.mjs --require-gateway
+          cd mobile
+          npx cap sync ios
       - name: Build for a physical iPhone without signing
         run: |
           xcodebuild \
@@ -49,7 +51,8 @@ jobs:
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleSupportedPlatforms:0' "$app/Info.plist")" = iPhoneOS
           file "$app/App"
           lipo -archs "$app/App" | grep -qw arm64
-          grep -Fq "$BALLAGH_MOBILE_ORIGIN/api" "$app/public/native-env.js"
+          node --test tests/native-api-config.test.cjs
+          node -e 'const vm = require("node:vm"); const fs = require("node:fs"); const context = {window: {}}; vm.runInNewContext(fs.readFileSync(process.argv[1], "utf8"), context); require("node:assert/strict").equal(context.window.APP_CONFIG.apiBaseUrl, new URL(process.env.BALLAGH_MOBILE_ORIGIN).origin + "/api");' "$app/public/native-env.js"
           mkdir -p "$RUNNER_TEMP/ballagh-package/Payload"
           cp -R "$app" "$RUNNER_TEMP/ballagh-package/Payload/App.app"
           cd "$RUNNER_TEMP/ballagh-package"

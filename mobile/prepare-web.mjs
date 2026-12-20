@@ -1,15 +1,20 @@
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const output = path.join(root, 'mobile', 'www');
-const configured = process.env.BALLAGH_MOBILE_ORIGIN;
+const staticBuild = process.argv.includes('--static');
+const output = staticBuild ? path.join(root, 'dist-cloudflare') : path.join(root, 'mobile', 'www');
+const configured = staticBuild ? '' : process.env.BALLAGH_MOBILE_ORIGIN;
+if (!staticBuild && process.argv.includes('--require-gateway') && !configured) {
+    throw new Error('Set BALLAGH_MOBILE_ORIGIN before packaging a release.');
+}
 let apiBaseUrl = '';
 if (configured) {
     const origin = new URL(configured);
     if (origin.protocol !== 'https:' || origin.username || origin.password || origin.pathname !== '/' ||
-        origin.search || origin.hash || ['localhost','127.0.0.1','[::1]'].includes(origin.hostname)) {
+        origin.search || origin.hash || !origin.hostname.includes('.') ||
+        /^(?:127\.|0\.)|(?:^|\.)localhost\.?$/i.test(origin.hostname)) {
         throw new Error('Set BALLAGH_MOBILE_ORIGIN to the HTTPS gateway origin, without a path or credentials.');
     }
     apiBaseUrl = origin.origin + '/api';
@@ -22,8 +27,20 @@ const files = [
     'navigation.js','platform.js','preferences.js','profile.css','profile.js','pwa.css','pwa.js',
     'report.js','report-drafts.js','service.css','service.js','session.js','sw.js','track.css','track.js'
 ];
+if (staticBuild) await rm(output, {recursive: true, force: true});
 await mkdir(output, {recursive:true});
-for (const file of [...files,'images','locales']) await cp(path.join(root,file),path.join(output,file),{recursive:true});
+const publicAssets = [
+    'images/auth-neighborhood.svg', 'images/ballagh-192.png', 'images/ballagh-512.png',
+    'images/ballagh-maskable.png', 'images/ballagh-touch.png', 'images/city-community.webp',
+    'images/city.jpg', 'images/member-city.svg',
+    ...['en', 'arz', 'ar', 'fr', 'de', 'es', 'it'].map(lang => 'locales/' + lang + '.json')
+];
+for (const file of [...files, ...publicAssets]) {
+    await mkdir(path.dirname(path.join(output, file)), {recursive: true});
+    await cp(path.join(root, file), path.join(output, file));
+}
+await cp(path.join(output,'index2.html'), path.join(output,'index.html'));
+if (staticBuild) process.exit(0);
 const init = '<script src="native-env.js"></script>';
 for (const file of files.filter(file => file.endsWith('.html'))) {
     const destination = path.join(output,file);
