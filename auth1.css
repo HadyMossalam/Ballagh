@@ -2,9 +2,10 @@
 .auth-page { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 .auth-page .navbar { flex-wrap: nowrap; }
 .auth-page .preferences { margin-inline-start: auto; }
-.auth-back { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-weight: 700; text-decoration: none; }
+.auth-back { display: inline-flex; align-items: center; justify-content:center; gap: 6px; flex:none; min-height:44px; min-width:44px; padding:0 10px; border:1px solid var(--line); border-radius:10px; color: var(--muted); font-weight: 700; text-decoration: none; white-space:nowrap; }
 .auth-back:hover { color: var(--action); }
 .auth-back svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+[dir="rtl"] .auth-back { flex-direction:row-reverse; }
 [dir="rtl"] .auth-back svg { scale: -1 1; }
 body.auth-page .auth-footer { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 20px; padding: 16px; border: 0; font-size: .85rem; }
 .auth-wrapper { --auth-width: min(85vw, 1440px); display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: clamp(16px, 3vh, 30px) 16px; }
@@ -85,7 +86,7 @@ body.auth-page .auth-footer { display: flex; justify-content: center; flex-wrap:
 [dir="rtl"] .auth-wrapper .right-panel-active .overlay-right { transform: translateX(-20%); }
 @media (max-width: 960px) {
     .auth-page .navbar { flex-wrap: wrap; gap: 8px 12px; }
-    .auth-back { order: 3; flex-basis: 100%; font-size: .9rem; }
+    .auth-back { order: initial; flex-basis: auto; font-size: .9rem; }
     .auth-wrapper { min-height: 0; padding: 24px 16px 48px; }
     .auth-wrapper .container { width: 100%; min-height: 0; grid-template-columns: minmax(0,1fr); }
     .auth-wrapper .form-container { width: 100%; }
@@ -218,6 +219,9 @@ body.auth-page .auth-footer { gap: 8px 24px; font-size: .875rem; }
 @media (max-width: 600px) {
     .auth-page .navbar { flex-wrap: nowrap; align-items: center; }
     .auth-back { order: initial; flex-basis: auto; margin-inline-start: auto; }
+    .auth-page .navbar .brand { min-width:0; font-size:clamp(1rem,4vw,1.35rem); }
+    .auth-page .navbar .preferences { margin-inline-start:0; }
+    @media (max-width:350px) { .auth-back { padding:0; } .auth-back span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } }
     .auth-wrapper { justify-content: flex-start; gap: 10px; padding: 12px 12px calc(16px + env(safe-area-inset-bottom)); }
     .auth-wrapper .container { border-radius: 18px; }
     .auth-wrapper .form-container form { padding: 22px 18px; }

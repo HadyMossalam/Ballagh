@@ -96,6 +96,7 @@
 
     if (window.L) {
         map = L.map($('map'), {minZoom: 4, maxZoom: 19}).setView(geo.center, 12);
+        map.attributionControl.setPrefix(false);
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(map);

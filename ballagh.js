@@ -318,23 +318,15 @@
 
     const city = document.querySelector('.community-city');
     if (city && 'IntersectionObserver' in window) {
-        const toggle = city.querySelector('.city-motion-toggle');
-        const controls = toggle.closest('details');
         const motion = matchMedia('(prefers-reduced-motion: reduce)');
         const updateMotion = () => {
             city.classList.toggle('city-ready', !motion.matches);
-            controls.hidden = motion.matches;
         };
         updateMotion();
         motion.addEventListener('change', updateMotion);
         new IntersectionObserver(([entry]) => {
             city.classList.toggle('city-visible', entry.isIntersecting);
         }).observe(city);
-        toggle.addEventListener('click', () => {
-            const paused = city.classList.toggle('city-paused');
-            toggle.children[0].hidden = paused;
-            toggle.children[1].hidden = !paused;
-        });
     }
 
 })();

@@ -68,21 +68,13 @@ for (const file of files.filter(file => file.endsWith('.html'))) {
     if (release) {
         html = html.replace(/\b(src|href)="([\w./-]+\.(?:js|css))(?:\?[^"]*)?"/g,
             (_, attribute, asset) => `${attribute}="${asset}?build=${revision}"`);
-        if (file === 'Profile.html') {
-            html = html.replace('id="ballagh-build-info" hidden></p>',
-                `id="ballagh-build-info" dir="ltr">Ballagh ${release.version} · Build ${release.build} · ${release.commit.slice(0, 12)}</p>`);
-        }
-        if (file === 'index2.html') {
-            html = html.replace('id="ballagh-startup-build" hidden></small>',
-                `id="ballagh-startup-build" dir="ltr">v${release.version} · Build ${release.build}</small>`);
-        }
     }
     await writeFile(destination, html);
 }
 await cp(path.join(output,'index2.html'), path.join(output,'index.html'));
 await writeFile(path.join(output,'native-env.js'), 'window.APP_CONFIG = ' + JSON.stringify({
     apiBaseUrl, ...(gpsDiagnostics && {gpsDiagnostics}), ...(release && {release})
-}) + ';\n');
+}) + '; if (typeof document !== "undefined") document.documentElement.classList.add("ballagh-native");\n');
 for (const file of ['gps-diagnostics.html', 'gps-diagnostics.js']) {
     const destination = path.join(output, file);
     if (gpsDiagnostics) await cp(path.join(root, 'mobile', file), destination);

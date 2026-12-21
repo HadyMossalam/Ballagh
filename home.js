@@ -17,7 +17,7 @@
     const guest = $('guest-home');
     const member = $('member-home');
     let user, overview, map, accuracy, marker, incidentPins;
-    let locationStatus = 'Choose Locate me or select an area on the map.';
+    let locationStatus = '';
     let locating = false, lookup, selection = 0, area, count, overviewLoading = true;
     let nearbyAddress = '', addressVersion = 0;
     let renderedLanguage;
@@ -234,6 +234,7 @@
         member.hidden = false;
         if (window.L) {
             map = L.map('home-map', {scrollWheelZoom: false}).setView(BallaghGeo.center, 12);
+            map.attributionControl.setPrefix(false);
             L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             }).addTo(map);

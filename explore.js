@@ -363,6 +363,7 @@
     }
     if (!window.L || !geo) { setState('Could not load the map.'); return; }
     map = L.map(mapNode, {minZoom: 3, maxZoom: 19}).setView(geo.center, 12);
+    map.attributionControl.setPrefix(false);
     geo.controls(map, mapNode, [geo.button('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-8-8 18-2-8-8-2Z"/></svg>',
         'Recenter map', () => map.flyTo(current ? mapPoint(current) : geo.center, current ? locationZoom : 12, {animate: geo.motion()}))]);
     map.on('dragstart', geo.cancel);

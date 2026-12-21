@@ -10,31 +10,56 @@
     function hideInstall() { document.documentElement.classList.add('ballagh-installed'); }
     if (standalone) hideInstall();
 
-    const offline = document.createElement('p');
+    const offline = document.createElement('aside');
     offline.className = 'ballagh-connectivity';
     offline.setAttribute('role', 'status');
-    document.body.prepend(offline);
+    const header = document.querySelector('header');
+    if (header) header.after(offline);
+    else document.body.prepend(offline);
+    let syncing = false;
     const network = () => {
         const connected = navigator.onLine && window.BallaghPlatform?.connected !== false;
-        offline.textContent = connected ? '' : t('You’re offline. Your reports will sync when you’re connected.') +
-            (document.querySelector('.geo-shell, #home-map, #map') ? ' ' + t('Map tiles may be unavailable offline.') : '');
-        offline.hidden = connected;
+        offline.replaceChildren();
+        offline.hidden = connected && !syncing;
+        if (offline.hidden) return;
+        const icon = document.createElement('span');
+        icon.className = 'ballagh-connectivity-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = syncing && connected ? '↻' : '◌';
+        const message = document.createElement('span');
+        const title = document.createElement('strong');
+        title.textContent = t(syncing && connected ? 'Synchronizing reports' : "You're offline");
+        const detail = document.createElement('small');
+        detail.textContent = t(syncing && connected ? 'Sending pending reports…' : 'Reports will sync when connected.');
+        message.append(title, detail);
+        offline.append(icon, message);
     };
     for (const event of ['online','offline','ballagh-network']) window.addEventListener(event, network);
     document.addEventListener('ballagh-language', network);
+    window.addEventListener('ballagh-report-progress', () => { syncing = true; network(); });
+    for (const event of ['ballagh-report-synced', 'ballagh-report-failed']) {
+        window.addEventListener(event, () => { syncing = false; network(); });
+    }
+    window.addEventListener('ballagh-queue-change', async () => {
+        try {
+            const user = JSON.parse(localStorage.getItem('currentUser') || 'null')?.id;
+            const items = user ? await window.BallaghReportDrafts?.list(user) : [];
+            syncing = !!items?.some(item => item.status === 'uploading');
+        } catch { syncing = false; }
+        network();
+    });
     network();
     window.BallaghLoading = {
-        skeleton(label) {
+        indicator(label = 'Loading') {
             const node = document.createElement('div');
-            node.className = 'ballagh-skeleton';
+            node.className = 'ballagh-loading';
             node.setAttribute('role', 'status');
             node.setAttribute('aria-label', t(label));
-            for (let index = 0; index < 3; index++) {
-                const bar = document.createElement('span');
-                bar.setAttribute('aria-hidden', 'true');
-                node.append(bar);
-            }
+            node.innerHTML = '<span class="ballagh-startup-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>';
             return node;
+        },
+        skeleton(label) {
+            return this.indicator(label);
         }
     };
 

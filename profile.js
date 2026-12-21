@@ -1,10 +1,9 @@
 document.addEventListener("DOMContentLoaded", async () => {
-    const loading = window.BallaghLoading?.skeleton('Loading profile…');
+    const loading = window.BallaghLoading?.indicator('Loading profile');
     document.querySelector('main')?.prepend(...(loading ? [loading] : []));
     const usersKey = "siteUsers";
     const currentUserKey = "currentUser";
-    const {user: verifiedUser} = await BallaghSession.ready;
-    loading?.remove();
+    const {user: verifiedUser, unavailable} = await BallaghSession.ready;
     const blockedContactsKey = "blockedContacts";
     const requestsKey = "assistanceRequests";
     const reportsKey = "issueReports";
@@ -631,8 +630,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("userSearch").addEventListener("input", renderUsersTable);
 
     await hydrateFromBackend();
+    loading?.remove();
+    document.body.classList.remove('profile-pending');
 
-    const current = verifiedUser ? findCurrentFullUser() : null;
+    const current = verifiedUser || (unavailable && ApiClient?.token() ? findCurrentFullUser() : null);
 
     if (!current) {
         showLoggedOut();

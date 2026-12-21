@@ -12,6 +12,7 @@ assert.equal(config.server.url, undefined, 'The native UI must load from the app
 assert.equal(config.server.hostname, 'localhost');
 assert.equal(config.server.iosScheme, 'capacitor');
 assert.equal(config.server.startPath, '/index2.html');
+assert.equal(config.plugins?.StatusBar?.overlaysWebView, false, 'iOS content must begin below the status bar');
 for (const plugin of ['GeolocationPlugin', 'SecureStorage', 'CAPNetworkPlugin', 'CAPCameraPlugin']) {
     assert.ok(config.packageClassList.includes(plugin), `Missing native plugin ${plugin}`);
 }
@@ -24,12 +25,19 @@ for (const [file, expected] of Object.entries(build.hashes)) {
     assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, `Asset differs: ${file}`);
 }
 for (const [file, marker] of [
-    ['index2.html', `id="ballagh-startup-build" dir="ltr">v${build.version} · Build ${build.build}`], ['session.js', 'Session verification timed out'],
+    ['index2.html', 'ballagh-startup-mark'], ['session.js', 'Session verification timed out'],
     ['geolocation.js', 'checkPermissions'], ['report-drafts.js', 'pending:'],
-    ['pwa.js', 'ballagh-queue'], ['pwa.css', 'ballagh-skeleton'],
-    ['Profile.html', `Ballagh ${build.version} · Build ${build.build} · ${build.commit.slice(0, 12)}`]
+    ['pwa.js', 'ballagh-queue'], ['pwa.css', 'ballagh-loading'],
+    ['Profile.html', 'profile-pending']
 ]) {
     assert.ok(build.hashes[file], `Missing asset from manifest: ${file}`);
     assert.ok((await read('public/' + file, 'utf8')).includes(marker), `Missing release feature in ${file}`);
 }
+const home = await read('public/index2.html', 'utf8');
+const profile = await read('public/Profile.html', 'utf8');
+assert.ok(home.includes('city-mosque'), 'Mosque illustration missing');
+for (const text of ['Checking your session', 'Pause animation', 'Illustrative example. Reports shown']) {
+    assert.ok(!home.includes(text), `Visible text remains in native home: ${text}`);
+}
+assert.ok(!profile.includes('profile-build-info'), 'Profile must not display release metadata');
 console.log(`Verified ${Object.keys(build.hashes).length} packaged asset hashes for ${build.commit}`);

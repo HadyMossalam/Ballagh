@@ -11,6 +11,9 @@ body {
     color: var(--ink);
     line-height: 1.6;
 }
+.profile-pending .profile-page > :not(.ballagh-loading) { visibility:hidden; }
+.profile-pending .profile-page { min-height:100dvh; display:grid; place-items:center; }
+.profile-pending > :is(.navbar,.ballagh-nav,.ballagh-tab-bar,.ballagh-connectivity) { display:none !important; }
 
 .navbar {
     display: flex;

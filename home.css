@@ -2,7 +2,8 @@
 .landing { min-height: 100vh; display: flex; flex-direction: column; }
 .landing > .site-footer { margin-block-start: auto; }
 .member-home-active > .site-footer { margin-block-start: 56px; }
-.home-session-status { min-height: 28vh; display: grid; align-items: center; color: var(--muted); }
+.home-session-status { min-height: 100dvh; display: grid; place-items: center; color: var(--muted); }
+body:has(.home-session-status:not([hidden])) > :is(.site-header,.ballagh-nav,.ballagh-tab-bar,.ballagh-connectivity) { display:none !important; }
 .member-home { width: 100%; max-width: 1440px; margin-inline: auto; padding: 26px clamp(16px, 3vw, 46px) 56px; }
 .member-home h2 { font-size: clamp(1.35rem, 2vw, 1.7rem); margin: 0 0 14px; letter-spacing: -.028em; }
 .member-home p { margin-block: 0 12px; color: var(--muted); font-size: .96rem; }

@@ -10,6 +10,6 @@
   },
   "plugins": {
     "SplashScreen": { "launchAutoHide": true, "backgroundColor": "#142431" },
-    "StatusBar": { "backgroundColor": "#142431", "style": "DARK" }
+    "StatusBar": { "overlaysWebView": false, "backgroundColor": "#142431", "style": "DARK" }
   }
 }
