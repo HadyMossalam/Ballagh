@@ -1,4 +1,4 @@
-const version = 'ballagh-public-v17';
+const version = 'ballagh-public-v18';
 const pages = [
     'index2.html', 'auth.html', 'explore.html', 'incident.html', 'report.html', 'help.html',
     'track.html', 'Profile.html', 'support.html', 'policies.html', 'offline.html'

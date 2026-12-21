@@ -317,16 +317,29 @@
     document.addEventListener('DOMContentLoaded', applyLanguage);
 
     const city = document.querySelector('.community-city');
-    if (city && 'IntersectionObserver' in window) {
+    if (city) {
         const motion = matchMedia('(prefers-reduced-motion: reduce)');
         const updateMotion = () => {
             city.classList.toggle('city-ready', !motion.matches);
         };
+        const updateVisibility = () => {
+            const bounds = city.getBoundingClientRect();
+            city.classList.toggle('city-visible', bounds.bottom > 0 && bounds.top < innerHeight &&
+                bounds.right > 0 && bounds.left < innerWidth);
+        };
         updateMotion();
         motion.addEventListener('change', updateMotion);
-        new IntersectionObserver(([entry]) => {
-            city.classList.toggle('city-visible', entry.isIntersecting);
-        }).observe(city);
+        addEventListener('scroll', updateVisibility, {passive: true});
+        addEventListener('resize', updateVisibility);
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(([entry]) => {
+                city.classList.toggle('city-visible', entry.isIntersecting);
+            }).observe(city);
+        }
+        window.addEventListener('pageshow', () => requestAnimationFrame(() => {
+            updateMotion();
+            updateVisibility();
+        }));
     }
 
 })();

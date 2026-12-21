@@ -36,6 +36,11 @@ for (const [file, marker] of [
 const home = await read('public/index2.html', 'utf8');
 const profile = await read('public/Profile.html', 'utf8');
 assert.ok(home.includes('city-mosque'), 'Mosque illustration missing');
+const memberCity = await read('public/images/member-city.svg', 'utf8');
+assert.ok(memberCity.includes('foreground-east') && memberCity.includes('middle-lane') &&
+    memberCity.includes('background-lane'), 'Separated vehicle lanes missing');
+assert.ok(memberCity.includes('M594 218c-6 1-9 7-6 12'), 'Mosque crescent missing');
+assert.ok(!memberCity.includes('M592 239v-8m-4 5h8'), 'Original mosque cross remains');
 for (const text of ['Checking your session', 'Pause animation', 'Illustrative example. Reports shown']) {
     assert.ok(!home.includes(text), `Visible text remains in native home: ${text}`);
 }

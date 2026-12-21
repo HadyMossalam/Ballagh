@@ -29,15 +29,17 @@
  </defs>
  <style>
   .traffic{offset-rotate:auto;animation:drive linear infinite}
-  .east{offset-path:path("M 84 332 L 662 332");animation-duration:16s;animation-delay:-4s;color:#e5c6a7}
-  .west{offset-path:path("M 656 344 L 91 344");animation-duration:21s;animation-delay:-11s;color:#bc5362}
-  .cross{offset-path:path("M 535 318 L 624 255 L 718 188");animation-duration:15s;animation-delay:-7s;color:#7ca69d}
-  .cab{offset-path:path("M 165 263 H 685");animation-duration:22s;animation-delay:-12s;color:#e1ac66}
+  .foreground-east{offset-path:path("M 110 332 H 658");animation-duration:18s;animation-delay:-4s;color:#e5c6a7}
+  .foreground-west{offset-path:path("M 650 344 H 100");animation-duration:18s;animation-delay:-13s;color:#bc5362}
+  .middle-lane{offset-path:path("M 344 263 H 532");animation-duration:6.2s;animation-delay:-1.5s;color:#e1ac66}
+  .background-lane{offset-path:path("M 530 230 H 616");animation-duration:3s;animation-delay:-1s;color:#7ca69d}
   .beacon{transform-box:fill-box;transform-origin:50% 75%;animation:rise 4.6s ease-in-out infinite}
+  .foliage{transform-box:fill-box;transform-origin:50% 100%;animation:sway 6s ease-in-out infinite alternate}
   .late{animation-delay:-1.6s}.after{animation-delay:-3.1s}
   @keyframes drive{0%{offset-distance:0%;opacity:0}6%,94%{opacity:1}100%{offset-distance:100%;opacity:0}}
-  @keyframes rise{50%{transform:translateY(-5px)}}
-  @media(prefers-reduced-motion:reduce){.traffic,.beacon{animation:none}.east{offset-distance:36%}.west{offset-distance:44%}.cross{offset-distance:28%}.cab{offset-distance:58%}}
+  @keyframes rise{50%{transform:translateY(-4px) scale(1.03)}}
+  @keyframes sway{50%{rotate:1deg}100%{rotate:-1deg}}
+  @media(prefers-reduced-motion:reduce){.traffic,.beacon,.foliage{animation:none}.foreground-east{offset-distance:36%}.foreground-west{offset-distance:44%}.middle-lane{offset-distance:58%}.background-lane{offset-distance:28%}}
  </style>
  <!-- Distant riverfront and dense residential silhouette -->
  <path d="M144 205 391 128h345l42 16-74 83H119z" fill="#2b4954" opacity=".55"/>
@@ -61,6 +63,9 @@
  <path d="M358 281h187l-62 40H298z" fill="#365e53" stroke="#7b8774" stroke-width="1.5"/>
  <path d="m326 306 187-6m-103-15-17 33" stroke="#988a6b" stroke-width="3"/><ellipse cx="417" cy="300" rx="15" ry="5" fill="#659294"/><ellipse cx="417" cy="298" rx="8" ry="2" fill="#96b0aa"/>
  <path d="M348 211 377 195h118l-27 16zm-194 99 28-18h92l-28 18zm362-63 48-22h97l-46 22z" fill="#101d26" opacity=".52"/>
+ <!-- Vehicles stay in four separate paved lanes. Buildings and trees below occlude them naturally. -->
+ <use href="#car" class="traffic foreground-east"/><use href="#car" class="traffic foreground-west"/>
+ <use href="#car" class="traffic middle-lane"/><use href="#car" class="traffic background-lane"/>
  <!-- Historic infill and modern offices -->
  <use href="#tower" transform="translate(542 93) scale(.87)"/>
  <use href="#tower" transform="translate(602 58) scale(1.04)"/>
@@ -70,13 +75,13 @@
  <use href="#apart" transform="translate(377 142) scale(.96)"/>
  <use href="#apart" transform="translate(461 174) scale(.71)"/>
  <path d="m553 278 18-11h87l-18 11z" fill="#977b65"/><path d="M554 278h86v37h-86z" fill="#aa8768"/><path d="m640 278 18-11v38l-18 10z" fill="#735e50"/>
- <path d="M566 278q0-24 27-40 25 16 25 40z" fill="#7d9a94"/><path d="M592 239v-8m-4 5h8" stroke="#b7986c" stroke-width="2"/>
+ <path d="M566 278q0-24 27-40 25 16 25 40z" fill="#7d9a94"/>
+ <path d="M592 239v-6" stroke="#c7a264" stroke-width="2"/><path d="M594 218c-6 1-9 7-6 12 3 5 10 5 14 0-4 2-9 0-11-4-2-3-1-6 3-8Z" fill="#e2b759"/>
  <path d="M641 287v-62h9v57Z" fill="#c0a586"/><path d="m639 225 7-13 6 13zm-1 20h14v3h-14z" fill="#9c8471"/>
  <use href="#window" x="568" y="288"/><use href="#window" x="582" y="288"/><use href="#window" x="613" y="288"/>
  <path d="M593 315v-11a8 8 0 1 1 16 0v11" fill="#483e37"/>
- <use href="#tree" x="138" y="312"/><use href="#palm" x="176" y="292"/><use href="#tree" x="355" y="285"/><use href="#tree" x="373" y="305"/><use href="#tree" x="469" y="282"/><use href="#palm" x="497" y="291"/><use href="#palm" x="659" y="293"/><use href="#tree" x="686" y="249"/><use href="#palm" x="722" y="211"/>
+ <use href="#tree" class="foliage" x="138" y="312"/><use href="#palm" class="foliage" x="176" y="292"/><use href="#tree" class="foliage" x="355" y="285"/><use href="#tree" class="foliage" x="373" y="305"/><use href="#tree" class="foliage" x="469" y="282"/><use href="#palm" class="foliage" x="497" y="291"/><use href="#palm" class="foliage" x="659" y="293"/><use href="#tree" class="foliage" x="686" y="249"/><use href="#palm" class="foliage" x="722" y="211"/>
  <use href="#lamp" x="145" y="327"/><use href="#lamp" x="219" y="326"/><use href="#lamp" x="299" y="327"/><use href="#lamp" x="375" y="327"/><use href="#lamp" x="449" y="327"/><use href="#lamp" x="523" y="327"/><use href="#lamp" x="669" y="329"/><use href="#lamp" x="687" y="254"/>
- <use href="#car" class="traffic east"/><use href="#car" class="traffic west"/><use href="#car" class="traffic cross"/><use href="#car" class="traffic cab"/>
  <g transform="translate(248 178)"><use href="#pin" class="beacon"/></g>
  <g transform="translate(497 264) scale(.8)"><use href="#pin" class="beacon late"/></g>
  <g transform="translate(654 86) scale(.94)"><use href="#pin" class="beacon after"/></g>

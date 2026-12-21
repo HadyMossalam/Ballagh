@@ -60,7 +60,7 @@
         heading.append(before, node('bdi', first), after || '');
         copy.append(heading, node('p', t('A better city starts with you.')), buttons);
         const art = node('img', '', 'home-city');
-        art.src = 'images/member-city.svg?v=2';
+        art.src = 'images/member-city.svg?v=3';
         art.alt = '';
         welcome.replaceChildren(copy, art);
         const services = $('home-quick-section');
