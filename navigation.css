@@ -1,70 +1,62 @@
-.ballagh-nav { background: var(--white); border-bottom: 1px solid var(--line); position: relative; z-index: 1010; }
-.ballagh-nav-row { display: flex; align-items: center; gap: clamp(8px, 1.45vw, 24px); max-width: 1440px; margin-inline: auto; padding-block:6px; padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px)); min-height: 76px; }
-.ballagh-nav .brand { display: inline-flex; align-items: baseline; flex: none; color: var(--ink); font: 800 clamp(1.5rem, 1.8vw, 1.9rem)/1.3 'Plus Jakarta Sans', system-ui, sans-serif; text-decoration: none; }
-.ballagh-nav .brand > [lang="en"] { color: inherit; font-family: inherit; margin: 0; }
-.ballagh-nav-links { display: flex; gap: 3px; align-items: center; margin-inline-start: auto; }
-.ballagh-nav a, .ballagh-nav summary { text-decoration: none; }
-.ballagh-nav-links a, .ballagh-nav-account > a, .ballagh-nav-popover :is(a, button) { color: var(--ink); line-height: 1.2; font-weight: 700; font-size: .89rem; padding: 10px 12px; min-height: 44px; display: flex; align-items: center; border-radius: 9px; transition: background-color .22s, color .22s; }
-.ballagh-nav :is(a,button,summary):focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
-.ballagh-nav-links a:hover, .ballagh-nav-popover :is(a,button):hover { background: var(--paper); }
-.ballagh-nav-links a[aria-current], .ballagh-nav-account > a:last-child { background: color-mix(in srgb, var(--action) 11%, var(--white)); color: var(--action); }
-.ballagh-nav-account { display: flex; align-items: center; gap: 5px; }
-.ballagh-nav-dropdown { position: relative; }
-.ballagh-nav-dropdown summary, .ballagh-nav-toggle { display: grid; place-items: center; position: relative; cursor: pointer; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--white); color: var(--ink); list-style: none; }
-.ballagh-nav-dropdown summary::-webkit-details-marker { display: none; }
-.ballagh-nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-.ballagh-nav-avatar { color: var(--action); font-weight: 800; }
-.ballagh-nav-badge { position: absolute; inset-inline-end: -2px; inset-block-start: -4px; background: #b51d35; color: white; padding: 1px 5px; font-size: .72rem; border-radius: 12px; }
-.ballagh-nav-popover { position: absolute; top: calc(100% + 8px); inset-inline-end: 0; padding: 9px; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 28px #17212b22; width: min(246px, calc(100vw - 35px)); max-height: min(60vh, 330px); overflow: auto; background: var(--white); overflow-wrap: anywhere; }
-.ballagh-nav-popover > strong, .ballagh-nav-popover p { display: block; margin: 6px 9px; }
-.ballagh-nav-popover p:empty { display: none; }
-.ballagh-nav-popover button { border: 0; background: transparent; width: 100%; cursor: pointer; }
-.ballagh-nav-toggle { display: none; }
-.ballagh-nav-links .ballagh-mobile-install { display: none; }
-@media (max-width: 1050px) {
-    .ballagh-nav-row { flex-wrap: wrap; }
-    .ballagh-nav-toggle { display: grid; margin-inline-start: auto; }
-    .ballagh-nav-links { display: none; order: 8; flex: 1 0 100%; margin: 0; flex-wrap: wrap; }
-    .ballagh-nav-toggle[aria-expanded="true"] + .ballagh-nav-links { display: flex; }
-    .ballagh-nav-links .ballagh-mobile-install { display: flex; }
-    .ballagh-nav-account > a { padding-inline: 8px; }
-    .ballagh-nav-account > a:last-child { display: none; }
-    .ballagh-nav-dropdown { position: static; }
-    .ballagh-nav-popover { inset-inline-end: 8px; top: calc(100% + 6px); }
-}
-@media (max-width: 390px) {
-    .ballagh-nav-row { gap: 5px; }
-    .ballagh-nav .brand { font-size: 1.17rem; gap: 0; }
-    .ballagh-nav .preferences { gap: 3px; }
-}
-@media (prefers-reduced-motion: reduce) { .ballagh-nav * { transition: none !important; } }
+.ballagh-nav { position:relative; z-index:1010; background:var(--white); border-bottom:1px solid var(--line); }
+.ballagh-nav-row { display:flex; align-items:center; gap:clamp(12px,2vw,28px); max-width:1440px; min-height:72px; margin-inline:auto; padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px)); }
+.ballagh-nav .brand { display:inline-flex; align-items:baseline; flex:none; gap:.3em; color:var(--ink); font:800 clamp(1.22rem,2vw,1.82rem)/1.2 'Plus Jakarta Sans',system-ui,sans-serif; letter-spacing:-.045em; white-space:nowrap; text-decoration:none; }
+.ballagh-nav .brand [lang="ar"] { color:var(--action); font-family:Cairo,system-ui,sans-serif; font-size:.86em; letter-spacing:0; }
+.ballagh-nav-links { display:flex; align-items:center; gap:2px; margin-inline-start:auto; }
+.ballagh-nav a { text-decoration:none; }
+.ballagh-nav-links a { display:flex; align-items:center; min-height:44px; padding:9px 12px; border-radius:12px; color:var(--ink); font-size:.9rem; font-weight:700; transition:background-color .2s,color .2s; }
+.ballagh-nav-links a:hover,.ballagh-nav-links a[aria-current] { background:var(--soft); color:var(--action); }
+.ballagh-nav-account { display:flex; align-items:center; gap:8px; margin-inline-start:4px; }
+.ballagh-icon-button,.ballagh-menu-dismiss { display:grid; place-items:center; position:relative; width:44px; height:44px; padding:0; border:1px solid var(--line); border-radius:50%; background:var(--white); color:var(--ink); cursor:pointer; transition:background-color .2s,transform .2s,border-color .2s; }
+.ballagh-icon-button:hover,.ballagh-menu-dismiss:hover { background:var(--soft); border-color:var(--action); }
+.ballagh-icon-button:active { transform:scale(.96); }
+.ballagh-nav svg,.ballagh-account-menu svg,.ballagh-tab-bar svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+.ballagh-avatar-button { background:var(--soft); border-color:color-mix(in srgb,var(--action) 25%,var(--line)); }
+.ballagh-nav-avatar { display:grid; place-items:center; flex:none; width:34px; height:34px; border-radius:50%; background:var(--action); color:#fff; font-weight:800; font-size:.92rem; line-height:1; }
+.ballagh-menu-heading .ballagh-nav-avatar { width:44px; height:44px; font-size:1.1rem; }
+.ballagh-nav-badge { position:absolute; inset-inline-end:-3px; inset-block-start:-4px; min-width:17px; padding:1px 4px; border-radius:999px; background:#b51d35; color:#fff; font-size:.67rem; font-weight:800; }
+.ballagh-menu-backdrop[hidden],.ballagh-account-menu[hidden] { display:none !important; }
+.ballagh-menu-backdrop { position:fixed; inset:0; z-index:1090; background:transparent; }
+.ballagh-account-menu { position:fixed; z-index:1100; inset-block-start:78px; inset-inline-end:max(16px,env(safe-area-inset-right,0px)); width:min(350px,calc(100vw - 32px)); max-height:min(72vh,650px); overflow:auto; overscroll-behavior:contain; padding:14px; border:1px solid var(--line); border-radius:20px; background:var(--white); color:var(--ink); box-shadow:0 18px 48px #14202b30; animation:ballagh-menu-in .2s ease-out; }
+@keyframes ballagh-menu-in { from { opacity:0; transform:translateY(-8px) scale(.98); } to { opacity:1; transform:none; } }
+.ballagh-menu-heading { display:flex; align-items:center; gap:11px; min-height:52px; margin-bottom:5px; padding:0 3px 9px; border-bottom:1px solid var(--line); }
+.ballagh-menu-heading strong { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:1rem; }
+.ballagh-menu-dismiss { width:34px; height:34px; margin-inline-start:auto; border:0; background:var(--soft); }
+.ballagh-menu-dismiss svg { width:17px; height:17px; }
+.ballagh-account-menu .ballagh-menu-link,.ballagh-menu-signout { display:flex; align-items:center; gap:11px; width:100%; min-height:46px; padding:9px 10px; border:0; border-radius:11px; background:transparent; color:var(--ink); font-family:inherit; font-size:.91rem; font-weight:700; line-height:1.25; text-align:start; text-decoration:none; cursor:pointer; transition:background-color .2s,color .2s; }
+.ballagh-account-menu .ballagh-menu-link:hover,.ballagh-menu-signout:hover,.ballagh-menu-option:hover { background:var(--soft); }
+.ballagh-menu-signout { color:var(--action); }
+.ballagh-menu-options { min-width:0; margin:11px 0; padding:11px 0 0; border:0; border-top:1px solid var(--line); }
+.ballagh-menu-options legend { float:left; width:100%; padding:0 10px 6px; color:var(--muted); font-size:.75rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em; }
+.ballagh-menu-option { display:flex; align-items:center; gap:10px; width:100%; min-height:40px; padding:7px 10px; border:0; border-radius:10px; background:transparent; color:var(--ink); font-family:inherit; font-size:.87rem; font-weight:600; line-height:1.2; text-align:start; cursor:pointer; transition:background-color .2s,color .2s; }
+.ballagh-notification { display:grid; gap:3px; margin:8px 2px; padding:9px 10px; border-radius:10px; background:var(--soft); font-size:.85rem; overflow-wrap:anywhere; }
+.ballagh-menu-option[aria-pressed="true"] { background:var(--soft); color:var(--action); font-weight:800; }
+.ballagh-option-name { flex:1; }
+.ballagh-option-check { visibility:hidden; display:grid; place-items:center; }
+.ballagh-menu-option[aria-pressed="true"] .ballagh-option-check { visibility:visible; }
+.ballagh-option-check svg { width:17px; height:17px; }
+.ballagh-menu-status { margin:6px 10px; color:var(--action); }
+.ballagh-nav :is(a,button):focus-visible,.ballagh-account-menu :is(a,button):focus-visible,.ballagh-tab-bar a:focus-visible { outline:2px solid var(--action); outline-offset:2px; }
 .ballagh-tab-bar { display:none; }
-@media (max-width: 760px), (max-height: 470px) and (pointer: coarse) {
-    .ballagh-tab-page { padding-block-end: calc(74px + env(safe-area-inset-bottom, 0px)); }
-    .ballagh-tab-page > .site-footer, body:has(.auth-stage) > .site-footer { display:none !important; }
-    .ballagh-nav-compact { min-height: 61px; padding-top: max(6px, env(safe-area-inset-top, 0px)); }
-    .ballagh-native .ballagh-nav-compact { padding-top:6px; }
-    .ballagh-nav-compact .brand { font-size: clamp(1.04rem, 4.5vw, 1.35rem); }
-    .ballagh-nav-compact .ballagh-nav-links a:is([href="index2.html"],[href="explore.html"],[href="report.html"],[href="track.html"]) { display:none; }
-    .ballagh-nav-compact .preference-trigger { min-height: 44px; min-width: 44px; padding-inline: 6px; }
-    .ballagh-nav-compact .preference-trigger svg:last-child:not(:first-child) { display:none; }
-    .ballagh-nav-compact .ballagh-nav-account:empty { display:none; }
-    .ballagh-nav-compact .ballagh-nav-account > a { display:none; }
-    .ballagh-tab-bar {
-        position: fixed; z-index: 1000; inset: auto 0 0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr));
-        background:var(--white); border-block-start:1px solid var(--line); box-shadow:0 -4px 18px #111a240e;
-        padding: 4px max(4px, env(safe-area-inset-right, 0px)) max(5px, env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
-    }
-    .ballagh-tab-bar a {
-        min-height: 56px; min-width: 0; display:grid; justify-items:center; align-content:center; gap:2px;
-        font-size: clamp(.6rem, 2.5vw, .72rem); font-weight:750; line-height:1.08;
-        text-align:center; text-decoration:none; color:var(--muted); overflow-wrap:anywhere;
-    }
-    .ballagh-tab-icon { display:grid; place-items:center; width:36px; height:30px; border-radius:10px; }
-    .ballagh-tab-icon svg { width:21px; height:21px; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; fill:none; }
+@media (max-width:760px), (max-height:470px) and (pointer:coarse) {
+    .ballagh-nav-row { min-height:60px; padding-block:6px; padding-block-start:max(6px,env(safe-area-inset-top,0px)); }
+    .ballagh-native .ballagh-nav-row { padding-block-start:6px; }
+    .ballagh-nav .brand { font-size:clamp(1.13rem,4.7vw,1.37rem); }
+    .ballagh-nav-links { display:none; }
+    .ballagh-nav-account { margin-inline-start:auto; }
+    .ballagh-nav-account .ballagh-icon-button { width:42px; height:42px; }
+    .ballagh-menu-backdrop { background:#101a2380; }
+    .ballagh-account-menu { inset:auto 0 0; width:100%; max-height:min(82dvh,750px); padding:16px max(16px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px)); border-radius:24px 24px 0 0; border-inline:0; border-bottom:0; animation:ballagh-sheet-in .22s ease-out; }
+    @keyframes ballagh-sheet-in { from { transform:translateY(100%); } to { transform:translateY(0); } }
+    .ballagh-menu-open { overflow:hidden; }
+    .ballagh-tab-page { padding-block-end:calc(74px + env(safe-area-inset-bottom,0px)); }
+    .ballagh-tab-page > .site-footer,body:has(.auth-stage) > .site-footer { display:none !important; }
+    .ballagh-tab-bar { position:fixed; z-index:1000; inset:auto 0 0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); padding:4px max(4px,env(safe-area-inset-right,0px)) max(5px,env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px)); border-top:1px solid var(--line); background:var(--white); box-shadow:0 -4px 18px #111a240e; }
+    .ballagh-tab-bar a { min-width:0; min-height:56px; display:grid; justify-items:center; align-content:center; gap:2px; color:var(--muted); font-size:clamp(.6rem,2.5vw,.72rem); font-weight:750; line-height:1.08; text-align:center; overflow-wrap:anywhere; }
+    .ballagh-tab-bar svg { width:21px; height:21px; }
     .ballagh-tab-bar a[aria-current] { color:var(--action); }
-    .ballagh-tab-bar a[aria-current] .ballagh-tab-icon { background:var(--soft); }
-    .ballagh-tab-bar .ballagh-report-tab .ballagh-tab-icon { background:var(--solid-action); color:#fff; width:46px; height:39px; border-radius:13px; margin-top:-9px; }
-    .ballagh-tab-page:has(:is(.geo-expanded, #incident-detail:not([hidden]))) .ballagh-tab-bar,
-    .ballagh-tab-page.ballagh-keyboard .ballagh-tab-bar { visibility:hidden; }
+    .ballagh-tab-bar .ballagh-report-tab svg { box-sizing:content-box; padding:8px 12px; margin-top:-8px; border-radius:13px; background:var(--solid-action); color:#fff; }
+    .ballagh-tab-page:has(:is(.geo-expanded,#incident-detail:not([hidden]))) .ballagh-tab-bar,.ballagh-tab-page.ballagh-keyboard .ballagh-tab-bar { visibility:hidden; }
 }
+@media (max-width:360px) { .ballagh-nav .brand { font-size:1.05rem; } .ballagh-nav-account { gap:4px; } }
+@media (prefers-reduced-motion:reduce) { .ballagh-nav *, .ballagh-account-menu, .ballagh-account-menu *, .ballagh-menu-backdrop { animation:none !important; transition:none !important; } }

@@ -28,7 +28,8 @@ for (const [file, marker] of [
     ['index2.html', 'ballagh-startup-mark'], ['session.js', 'Session verification timed out'],
     ['geolocation.js', 'checkPermissions'], ['report-drafts.js', 'pending:'],
     ['pwa.js', 'ballagh-queue'], ['pwa.css', 'ballagh-loading'],
-    ['Profile.html', 'profile-pending']
+    ['Profile.html', 'profile-pending'], ['navigation.js', 'ballagh-account-menu'],
+    ['navigation.css', 'ballagh-sheet-in']
 ]) {
     assert.ok(build.hashes[file], `Missing asset from manifest: ${file}`);
     assert.ok((await read('public/' + file, 'utf8')).includes(marker), `Missing release feature in ${file}`);
@@ -36,6 +37,11 @@ for (const [file, marker] of [
 const home = await read('public/index2.html', 'utf8');
 const profile = await read('public/Profile.html', 'utf8');
 assert.ok(home.includes('city-mosque'), 'Mosque illustration missing');
+const navigation = await read('public/navigation.js', 'utf8');
+for (const feature of ['My Profile', 'Help & Support', 'Sign out', 'System', 'المصري']) {
+    assert.ok(navigation.includes(feature), `New account menu missing ${feature}`);
+}
+assert.ok(!navigation.includes('ballagh-nav-toggle'), 'Old hamburger navigation remains');
 const memberCity = await read('public/images/member-city.svg', 'utf8');
 assert.ok(memberCity.includes('foreground-east') && memberCity.includes('middle-lane') &&
     memberCity.includes('background-lane'), 'Separated vehicle lanes missing');

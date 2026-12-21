@@ -197,7 +197,7 @@
         themeToggles.push(toggle);
     }
     const themeToggles = [];
-    controls(header);
+    if (!document.querySelector('script[src*="navigation.js"]')) controls(header);
 
     const auth = document.querySelector('.auth-wrapper .container');
     const serviceIcons = document.querySelectorAll('.services .service-card');
