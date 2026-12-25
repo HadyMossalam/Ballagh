@@ -1,0 +1,21 @@
+{
+  "name": "ballagh-d1-staging",
+  "main": "./d1-worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "vars": {
+    "LEGACY_API_ORIGIN": "https://jets-intro-twist-trademark.trycloudflare.com"
+  },
+  "d1_databases": [
+    {
+      "binding": "BALLAGH_DB",
+      "database_name": "ballagh-staging",
+      "database_id": "e6f8a207-5341-4d44-854c-84beb92dcaab"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "BALLAGH_MEDIA",
+      "id": "ddfb69a715874ff0ac988ad7801de15a"
+    }
+  ]
+}

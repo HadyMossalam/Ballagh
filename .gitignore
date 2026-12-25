@@ -30,6 +30,7 @@ docker/import/*
 /mobile/www/
 /dist-cloudflare/
 /.wrangler/
+**/.wrangler/
 /mobile/artifacts/
 /mobile/android/app/src/main/assets/public/
 /mobile/ios/App/App/public/
