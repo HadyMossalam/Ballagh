@@ -1,4 +1,10 @@
-const version = 'ballagh-public-v19';
+const version = 'ballagh-public-v20';
+const cleanPages = {
+    '': 'index2.html', 'home': 'index2.html', 'explore': 'explore.html',
+    'incident': 'incident.html', 'report': 'report.html', 'roadside': 'help.html',
+    'track': 'track.html', 'profile': 'Profile.html', 'sign-in': 'auth.html',
+    'support': 'support.html', 'policies': 'policies.html'
+};
 const pages = [
     'index2.html', 'auth.html', 'explore.html', 'incident.html', 'report.html', 'help.html',
     'track.html', 'Profile.html', 'support.html', 'policies.html', 'offline.html'
@@ -39,13 +45,14 @@ self.addEventListener('fetch', event => {
     if (event.request.method !== 'GET') return;
     const url = new URL(event.request.url);
     if (url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
-    const path = url.pathname.slice(scope.pathname.length) || 'index2.html';
+    const path = url.pathname.slice(scope.pathname.length);
     if (path === 'api' || path.startsWith('api/')) return;
     if (event.request.mode === 'navigate') {
         event.respondWith(fetch(event.request).catch(async () => {
             const cache = await caches.open(version);
             // Cached pages are static templates without any account or API payload.
-            return (pages.includes(path) && await cache.match(urlFor(path))) || cache.match(fallback);
+            const page = cleanPages[path] || path;
+            return (pages.includes(page) && await cache.match(urlFor(page))) || cache.match(fallback);
         }));
         return;
     }

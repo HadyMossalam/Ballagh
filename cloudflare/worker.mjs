@@ -1,10 +1,30 @@
 const apiRoute = /^\/api\/(?:auth\/(?:login|register|logout|session)|(?:me|reports|requests|incidents|tow|admin)(?:\/[\w-]+)*)$/;
+const pages = new Map([
+    ['home', 'index.html'], ['explore', 'explore.html'], ['incident', 'incident.html'],
+    ['report', 'report.html'], ['roadside', 'help.html'], ['track', 'track.html'],
+    ['profile', 'Profile.html'], ['sign-in', 'auth.html'], ['support', 'support.html'],
+    ['policies', 'policies.html']
+]);
+const oldPages = new Map([...pages].map(([route, file]) => [`/${file}`, route === 'home' ? '/' : `/${route}`]));
+oldPages.set('/index2.html', '/');
 
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
-        if (url.pathname === '/') {
-            return env.ASSETS.fetch(new Request(new URL('/index.html', url), request));
+        if (request.method === 'GET' || request.method === 'HEAD') {
+            const canonical = oldPages.get(url.pathname);
+            if (canonical) {
+                url.pathname = canonical;
+                return Response.redirect(url, 308);
+            }
+            const page = url.pathname === '/' ? 'index.html' : pages.get(url.pathname.slice(1));
+            if (page) {
+                const asset = new URL(`/${page}`, url);
+                const response = await env.ASSETS.fetch(new Request(asset, request));
+                const headers = new Headers(response.headers);
+                headers.set('Cache-Control', 'no-cache');
+                return new Response(response.body, {status: response.status, headers});
+            }
         }
         if (!apiRoute.test(url.pathname)) return error(404, 'API route not found.');
 

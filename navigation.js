@@ -3,6 +3,22 @@
     if (!header || !window.BallaghPreferences) return;
     const prefs = BallaghPreferences;
     const t = key => prefs.t(key);
+    const cleanPages = {
+        'index2.html': '/', 'index.html': '/', 'explore.html': '/explore',
+        'incident.html': '/incident', 'report.html': '/report', 'help.html': '/roadside',
+        'track.html': '/track', 'Profile.html': '/profile', 'auth.html': '/sign-in',
+        'support.html': '/support', 'policies.html': '/policies'
+    };
+    if (!window.BallaghPlatform?.native) {
+        document.querySelectorAll('a[href]').forEach(anchor => {
+            const old = anchor.getAttribute('href');
+            const target = new URL(old, location.href);
+            if (target.origin === location.origin && cleanPages[target.pathname.slice(1)]) {
+                target.pathname = cleanPages[target.pathname.slice(1)];
+                anchor.href = target.href;
+            }
+        });
+    }
     const paths = {
         bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0',
         settings: 'M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4m0-12.8L17 7M7 17l-1.4 1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8',
@@ -27,7 +43,7 @@
     };
     const link = (key, href, icon) => {
         const node = make('a', 'ballagh-menu-link');
-        node.href = href;
+        node.href = !window.BallaghPlatform?.native && cleanPages[href] || href;
         node.dataset.navLabel = key;
         if (icon) node.innerHTML = svg(icon);
         node.append(make('span', '', t(key)));
@@ -35,12 +51,14 @@
     };
     const brand = header.querySelector('.brand, .logo') || make('a', 'brand');
     brand.className = 'brand';
-    brand.href = 'index2.html';
+    brand.href = window.BallaghPlatform?.native ? 'index2.html' : '/';
     brand.dir = 'ltr';
     brand.innerHTML = '<span lang="en">Ballagh</span><span lang="ar">بلّغ</span>';
     const row = make('div', 'ballagh-nav-row');
     const links = make('nav', 'ballagh-nav-links');
-    const current = location.pathname.split('/').pop()?.toLowerCase() || 'index2.html';
+    const cleanToFile = Object.fromEntries(Object.entries(cleanPages).map(([file, route]) => [route, file]));
+    cleanToFile['/'] = 'index2.html';
+    const current = (cleanToFile[location.pathname] || location.pathname.split('/').pop() || 'index2.html').toLowerCase();
     const pages = [
         ['Home', 'index2.html'], ['Explore', 'explore.html'], ['Report Issue', 'report.html'],
         ['Roadside Help', 'help.html'], ['Track', 'track.html']

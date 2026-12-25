@@ -12,6 +12,6 @@
     "directory": "./dist-cloudflare",
     "binding": "ASSETS",
     "html_handling": "none",
-    "run_worker_first": ["/", "/api", "/api/*"]
+    "run_worker_first": ["/", "/api", "/api/*", "/home", "/explore", "/incident", "/report", "/roadside", "/track", "/profile", "/sign-in", "/support", "/policies", "/*.html"]
   }
 }

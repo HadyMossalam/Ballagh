@@ -2,7 +2,7 @@
     "id": "./",
     "name": "Ballagh | بلّغ",
     "short_name": "Ballagh",
-    "start_url": "./index2.html",
+    "start_url": "./",
     "scope": "./",
     "display": "standalone",
     "background_color": "#FAF9F6",
