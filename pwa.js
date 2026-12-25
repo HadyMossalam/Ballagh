@@ -18,7 +18,8 @@
     else document.body.prepend(offline);
     let syncing = false;
     const network = () => {
-        const connected = navigator.onLine && window.BallaghPlatform?.connected !== false;
+        const backendUnavailable = window.BallaghBackendUnavailable === true;
+        const connected = navigator.onLine && window.BallaghPlatform?.connected !== false && !backendUnavailable;
         offline.replaceChildren();
         offline.hidden = connected && !syncing;
         if (offline.hidden) return;
@@ -28,9 +29,11 @@
         icon.textContent = syncing && connected ? '↻' : '◌';
         const message = document.createElement('span');
         const title = document.createElement('strong');
-        title.textContent = t(syncing && connected ? 'Synchronizing reports' : "You're offline");
+        title.textContent = t(syncing && connected ? 'Synchronizing reports' :
+            backendUnavailable ? 'Server unavailable' : "You're offline");
         const detail = document.createElement('small');
-        detail.textContent = t(syncing && connected ? 'Sending pending reports…' : 'Reports will sync when connected.');
+        detail.textContent = t(syncing && connected ? 'Sending pending reports…' :
+            backendUnavailable ? 'Saved reports will sync when the server returns.' : 'Reports will sync when connected.');
         message.append(title, detail);
         offline.append(icon, message);
     };

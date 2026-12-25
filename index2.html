@@ -33,6 +33,7 @@
         <div class="ballagh-startup-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
         </div>
+        <span class="home-loading-caption" data-i18n>Opening Ballagh…</span>
     </div>
 </section>
 <main class="wrap member-home" id="member-home" hidden data-user-content>
@@ -151,5 +152,24 @@
 </section>
 <section class="wrap home-section" id="install"><div class="install-panel"><div><p class="section-label" data-i18n>Your city in your pocket</p><h2 data-i18n>A better city starts with you.</h2><p data-i18n>Report, explore and track. Wherever life takes you.</p><button class="button install-action" type="button" data-install aria-controls="install-help" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 17v4h16v-4"/></svg><span data-i18n>Install Ballagh</span></button><p id="install-help" hidden data-i18n>On iPhone, open Ballagh in Safari and choose Share → Add to Home Screen. In other browsers, look for Install app or Add to Home Screen in the browser menu.</p></div><div class="install-device" aria-hidden="true"><div class="device"><div class="device-top"></div><div class="device-screen"><div class="screen-brand">Ballagh <span lang="ar">بلاغ</span></div><div class="screen-title" data-i18n>Your city, within reach</div><div class="screen-field" data-i18n>Report an issue</div><div class="screen-field" data-i18n>Explore nearby</div><div class="screen-field" data-i18n>Track your report</div><div class="screen-map"><svg viewBox="0 0 240 140" aria-hidden="true"><rect width="240" height="140" fill="#e6e4db"/><path d="M0 45 240 94M70 0 110 140M185 0 145 140" stroke="white" stroke-width="11"/><circle cx="135" cy="70" r="12" fill="#b61e32" stroke="white" stroke-width="4"/></svg></div></div></div></div></div></section>
 </main>
+<script>
+// A delayed or missing deferred script must never leave the public homepage hidden.
+setTimeout(() => {
+    if (window.Capacitor?.isNativePlatform?.()) return;
+    const loading = document.getElementById('home-session-status');
+    const guest = document.getElementById('guest-home');
+    if (!loading || loading.hidden || !guest) return;
+    loading.hidden = true;
+    guest.hidden = false;
+    if (!guest.querySelector('.home-startup-fallback')) {
+        const notice = document.createElement('p');
+        notice.className = 'home-startup-fallback wrap';
+        notice.setAttribute('role', 'status');
+        const message = 'Connection is slow. You can browse while we reconnect.';
+        notice.textContent = window.BallaghPreferences?.t(message) || message;
+        guest.prepend(notice);
+    }
+}, 6000);
+</script>
 </body>
 </html>

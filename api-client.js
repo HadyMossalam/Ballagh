@@ -174,7 +174,7 @@ const ApiClient = (() => {
             await clearSession();
             return result;
         }),
-        me: () => request("/api/me", {timeout: 6500, cache: 'no-store'}),
+        me: (timeout = 6500) => request("/api/me", {timeout, cache: 'no-store'}),
         notifications: () => request("/api/me/notifications", {cache: "no-store"}),
         home: () => request("/api/me/home", {cache: "no-store"}),
         towQuote: payload => request("/api/tow/quote", {method: "POST", body: JSON.stringify(payload)}),

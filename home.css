@@ -3,6 +3,9 @@
 .landing > .site-footer { margin-block-start: auto; }
 .member-home-active > .site-footer { margin-block-start: 56px; }
 .home-session-status { min-height: 100dvh; display: grid; place-items: center; color: var(--muted); }
+.home-loading-caption { display:none; margin-top:.65rem; font-size:.9rem; }
+.home-startup-fallback { margin-block:14px; padding:12px 16px; border-radius:12px; background:var(--soft); color:var(--ink); }
+@media (prefers-reduced-motion: reduce) { .home-loading-caption { display:block; } }
 body:has(.home-session-status:not([hidden])) > :is(.site-header,.ballagh-nav,.ballagh-tab-bar,.ballagh-connectivity) { display:none !important; }
 .member-home { width: 100%; max-width: 1440px; margin-inline: auto; padding: 26px clamp(16px, 3vw, 46px) 56px; }
 .member-home h2 { font-size: clamp(1.35rem, 2vw, 1.7rem); margin: 0 0 14px; letter-spacing: -.028em; }

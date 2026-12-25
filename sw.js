@@ -1,4 +1,4 @@
-const version = 'ballagh-public-v20';
+const version = 'ballagh-public-v21';
 const cleanPages = {
     '': 'index2.html', 'home': 'index2.html', 'explore': 'explore.html',
     'incident': 'incident.html', 'report': 'report.html', 'roadside': 'help.html',

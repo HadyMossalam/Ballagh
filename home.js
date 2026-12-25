@@ -220,16 +220,10 @@
     };
     BallaghSession.ready.then(async result => {
         user = result.user;
-        if (result.unavailable) {
-            const retry = node('button', t('Retry'), 'quiet');
-            retry.type = 'button';
-            retry.onclick = () => location.reload();
-            state.replaceChildren(node('p', t('Could not verify your session. Refresh to try again.')), retry);
-            guest.hidden = false;
-            return;
-        }
         state.hidden = true;
-        if (!user) { guest.hidden = false; return; }
+        document.querySelector('.home-startup-fallback')?.remove();
+        guest.hidden = Boolean(user);
+        if (!user) return;
         document.body.classList.add('member-home-active');
         member.hidden = false;
         if (window.L) {
@@ -256,7 +250,9 @@
             new ResizeObserver(() => map.invalidateSize({pan: false})).observe($('home-map'));
         } else locationStatus = 'Could not load the map.';
         render();
-        try { overview = await ApiClient.home(); } catch { /* Keep unavailable state. */ }
+        if (!result.unavailable) {
+            try { overview = await ApiClient.home(); } catch { /* Keep unavailable state. */ }
+        }
         overviewLoading = false;
         render();
         window.addEventListener('ballagh-report-synced', async () => {

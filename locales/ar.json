@@ -1,4 +1,8 @@
 {
+  "Opening Ballagh…": "جارٍ فتح بلّغ…",
+  "Server unavailable": "الخادم غير متاح",
+  "Saved reports will sync when the server returns.": "ستتم مزامنة البلاغات المحفوظة عند عودة الخادم.",
+  "Connection is slow. You can browse while we reconnect.": "الاتصال بطيء. يمكنك التصفح بينما نعيد الاتصال.",
   "Explore": "استكشف",
   "Home": "الرئيسية",
   "Profile": "الملف الشخصي",

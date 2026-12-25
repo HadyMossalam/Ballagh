@@ -1,4 +1,8 @@
 {
+  "Opening Ballagh…": "Abriendo Ballagh…",
+  "Server unavailable": "Servidor no disponible",
+  "Saved reports will sync when the server returns.": "Los informes guardados se sincronizarán cuando vuelva el servidor.",
+  "Connection is slow. You can browse while we reconnect.": "La conexión es lenta. Puedes navegar mientras restablecemos la conexión.",
   "Explore": "Explorar",
   "Home": "Inicio",
   "Profile": "Perfil",

@@ -2,18 +2,30 @@
     const started = performance.now();
     let deadline;
     const bounded = new Promise((_, reject) => {
-        deadline = setTimeout(() => reject(new Error('Session verification timed out')), 7500);
+        deadline = setTimeout(() => reject(new Error('Session verification timed out')), 4500);
     });
+    const cachedUser = () => {
+        if (!ApiClient.token()) return null;
+        try {
+            const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+            return typeof user?.id === 'string' && user.id && typeof user.name === 'string' && user.name ? user : null;
+        } catch { return null; }
+    };
+    const unavailable = () => {
+        window.BallaghBackendUnavailable = true;
+        window.dispatchEvent(new Event('ballagh-network'));
+        return {user: cachedUser(), unavailable: true};
+    };
     const ready = (async () => {
         try {
             await Promise.race([ApiClient.ready, bounded]);
             const token = ApiClient.token();
             if (!token) return {user: null};
             if (!navigator.onLine || window.BallaghPlatform?.connected === false) {
-                return {user: null, unavailable: true};
+                return unavailable();
             }
             if (ApiClient.needsMigration) return {user: await Promise.race([ApiClient.migrateSession(), bounded])};
-            const {user} = await Promise.race([ApiClient.me(), bounded]);
+            const {user} = await Promise.race([ApiClient.me(3500), bounded]);
             if (ApiClient.token() !== token) return {user: null};
             await ApiClient.setSession({user});
             return {user};
@@ -22,7 +34,7 @@
                 await Promise.race([ApiClient.clearSession({preserveWork: true}), bounded]).catch(() => {});
                 return {user: null};
             }
-            return {user: null, unavailable: true};
+            return unavailable();
         }
     })().finally(() => {
         clearTimeout(deadline);
